@@ -24,7 +24,7 @@ export default function Footer() {
             Sign the guestbook
           </Link>
           <Link to="/room" className="link">
-            Walk around the studio
+            Take a rickshaw ride
           </Link>
         </div>
 

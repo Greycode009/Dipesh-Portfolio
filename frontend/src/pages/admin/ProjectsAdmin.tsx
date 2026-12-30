@@ -67,7 +67,7 @@ const fields: readonly FieldSpec<Project>[] = [
     type: 'number',
     required: true,
     advanced: true,
-    help: 'From the old pixel room. The town places houses by itself and does not use this.',
+    help: 'From the old pixel room. The rickshaw street places shops by itself and does not use this.',
   },
   {
     name: 'worldY',
