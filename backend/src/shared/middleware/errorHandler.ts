@@ -41,6 +41,11 @@ export function errorHandler(
     });
   }
 
+  // Thrown by the body parsers.
+  if ((error as { type?: string } | null)?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'That file is too large' });
+  }
+
   console.error('Unhandled error:', error);
   return res.status(500).json({
     error: 'Internal server error',

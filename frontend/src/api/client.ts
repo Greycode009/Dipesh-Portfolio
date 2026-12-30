@@ -45,6 +45,7 @@ export function onSessionExpired(listener: () => void): () => void {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  /** Sent as JSON, unless it is a file. */
   body?: unknown;
   /** Send the admin token. Public reads do not need it. */
   auth?: boolean;
@@ -60,7 +61,10 @@ export async function request<T>(
   { method = 'GET', body, auth = false, keepSessionOn401 = false }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isFile = body instanceof Blob;
+  if (body !== undefined) {
+    headers['Content-Type'] = isFile ? body.type : 'application/json';
+  }
 
   if (auth) {
     const token = getToken();
@@ -73,7 +77,7 @@ export async function request<T>(
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isFile ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, 'Could not reach the API. Is the server running?');

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalImageUrl } from '@/shared/validation/imageUrl';
 
 export const createProjectSchema = z.object({
   slug: z
@@ -9,10 +10,7 @@ export const createProjectSchema = z.object({
   description: z.string().min(1),
   technologies: z.array(z.string()).default([]),
   // Empty strings from the admin form mean "there isn't one", not "invalid".
-  image: z
-    .union([z.string().url(), z.literal('')])
-    .nullish()
-    .transform((value) => value || null),
+  image: optionalImageUrl,
   githubUrl: z.string().url(),
   liveUrl: z
     .union([z.string().url(), z.literal('')])

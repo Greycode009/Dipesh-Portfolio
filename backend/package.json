@@ -13,6 +13,8 @@
     "db:sync": "tsx src/db/sync.ts",
     "db:seed": "tsx src/db/seed.ts",
     "db:restore": "tsx src/db/restore-projects.ts",
+    "db:add-posts": "tsx src/db/add-posts-table.ts",
+    "db:add-images": "tsx src/db/add-images-table.ts",
     "db:ping": "tsx src/db/ping.ts"
   },
   "dependencies": {

@@ -9,7 +9,8 @@ interface ResourceApi<T> {
   create: (body: Partial<T>) => Promise<T>;
   update: (id: number, body: Partial<T>) => Promise<T>;
   remove: (id: number) => Promise<void>;
-  reorder: (ids: number[]) => Promise<unknown>;
+  /** Left out when the order is not the admin's to choose. */
+  reorder?: (ids: number[]) => Promise<unknown>;
 }
 
 interface ResourceManagerProps<T extends { id: number }> {
@@ -25,6 +26,8 @@ interface ResourceManagerProps<T extends { id: number }> {
   /** Picture or icon at the start of a row. */
   media?: (item: T) => ReactNode;
   badges?: (item: T) => ReactNode;
+  /** Shown under a row's summary. */
+  extra?: (item: T) => ReactNode;
   /** A one-click change offered on every row, such as publishing. */
   quickAction?: (item: T) => { label: string; patch: Partial<T>; done: string };
   /**
@@ -47,6 +50,7 @@ export default function ResourceManager<T extends { id: number }>({
   label,
   media,
   badges,
+  extra,
   quickAction,
   toolbar,
 }: ResourceManagerProps<T>) {
@@ -152,13 +156,14 @@ export default function ResourceManager<T extends { id: number }>({
   };
 
   const move = (index: number, direction: -1 | 1) => {
-    if (!items || isSaving) return;
+    const { reorder } = api;
+    if (!items || isSaving || !reorder) return;
     const next = [...items];
     const target = index + direction;
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
     setItems(next);
-    void run(() => api.reorder(next.map((item) => item.id)), 'Order saved.');
+    void run(() => reorder(next.map((item) => item.id)), 'Order saved.');
   };
 
   const columns = fields.filter((field) => field.column);
@@ -262,7 +267,7 @@ export default function ResourceManager<T extends { id: number }>({
               />
               <span className="text-sm text-muted" role="status">
                 {needle
-                  ? `${visible.length} of ${items.length} · clear the search to reorder`
+                  ? `${visible.length} of ${items.length}${api.reorder ? ' · clear the search to reorder' : ''}`
                   : `${items.length} total`}
               </span>
             </div>
@@ -292,10 +297,11 @@ export default function ResourceManager<T extends { id: number }>({
                     <p className="mt-1 break-words text-sm text-muted">
                       {summary(item)}
                     </p>
+                    {extra && <div className="mt-2">{extra(item)}</div>}
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    {([-1, 1] as const).map((direction) => (
+                    {(api.reorder ? ([-1, 1] as const) : []).map((direction) => (
                       <button
                         key={direction}
                         type="button"

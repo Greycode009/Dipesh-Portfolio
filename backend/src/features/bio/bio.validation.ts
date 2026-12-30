@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { imageUrl } from '@/shared/validation/imageUrl';
 
 export const updateBioSchema = z
   .object({
@@ -7,8 +8,8 @@ export const updateBioSchema = z
     roles: z.array(z.string()),
     story: z.array(z.string()),
     quote: z.string(),
-    avatarUrl: z.string().url(),
-    portraitUrl: z.string().url(),
+    avatarUrl: imageUrl,
+    portraitUrl: imageUrl,
     homeIntro: z.string(),
     heroStatValue: z.string().min(1).max(12),
     heroStatLabel: z.string().min(1).max(60),

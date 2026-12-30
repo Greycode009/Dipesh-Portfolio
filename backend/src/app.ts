@@ -10,6 +10,8 @@ import { expertiseRouter } from '@/features/expertise/expertise.routes';
 import { chatRouter } from '@/features/chat/chat.routes';
 import { githubRouter } from '@/features/github/github.routes';
 import { guestbookRouter } from '@/features/guestbook/guestbook.routes';
+import { imagesRouter } from '@/features/images/images.routes';
+import { postsRouter } from '@/features/posts/posts.routes';
 import { projectsRouter } from '@/features/projects/projects.routes';
 import { skillsRouter } from '@/features/skills/skills.routes';
 import { socialsRouter } from '@/features/socials/socials.routes';
@@ -44,6 +46,8 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/projects', projectsRouter);
+  app.use('/api/posts', postsRouter);
+  app.use('/api/images', imagesRouter);
   app.use('/api/skills', skillsRouter);
   app.use('/api/timeline', timelineRouter);
   app.use('/api/socials', socialsRouter);

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import About from '@/pages/About';
+import Blog from '@/pages/Blog';
 import Contact from '@/pages/Contact';
 import Home from '@/pages/Home';
 import Projects from '@/pages/Projects';
@@ -37,6 +38,12 @@ export const routes: AppRoute[] = [
     title: 'About | Dipesh Malla',
     description:
       'Two years of web development: skills across frontend, backend, databases and authentication.',
+  },
+  {
+    path: '/blog',
+    component: Blog,
+    title: 'Blog | Dipesh Malla',
+    description: 'Posts on web development by Dipesh Malla.',
   },
   {
     path: '/contact',

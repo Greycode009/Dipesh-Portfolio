@@ -3,5 +3,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "functions": {
+    "api/image.js": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/images/:name", "destination": "/api/image?name=:name" },
+    { "source": "/blog/:slug", "destination": "/api/post?slug=:slug" },
+    { "source": "/(.*)", "destination": "/" }
+  ]
 }

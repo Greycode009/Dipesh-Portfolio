@@ -105,6 +105,12 @@ try {
 
 const template = await readFile(join(distDir, 'index.html'), 'utf8');
 
+// Escaping "<" keeps a "</script>" in any text from ending the block early.
+const contentScript = content
+  ? `
+    <script>window.__CONTENT__=${JSON.stringify(content).replace(/</g, '\\u003c')}</script>`
+  : '';
+
 for (const route of routes) {
   const title = escapeHtml(route.title);
   const description = escapeHtml(route.description);
@@ -127,11 +133,9 @@ for (const route of routes) {
     )
     .replace(
       '<div id="root"></div>',
-      `<div id="root">${render(route.path, content)}</div>` +
-        (content
-          ? `
-    <script>window.__CONTENT__=${JSON.stringify(content).replace(/</g, '\u003c')}</script>`
-          : ''),
+      // A function, so "$&" in any text is not read as a replacement pattern.
+      () =>
+        `<div id="root">${render(route.path, content)}</div>${contentScript}`,
     );
 
   if (html.includes('<div id="root"></div>')) {
@@ -147,5 +151,16 @@ for (const route of routes) {
   await writeFile(outFile, html, 'utf8');
   console.log(`prerendered ${route.path} -> ${outFile.replace(root, '.')}`);
 }
+
+// Blog posts are published without a deploy, so they cannot be prerendered.
+// api/post.js fills this in for each one.
+await writeFile(
+  join(distDir, 'post-shell.html'),
+  template.replace(
+    '<div id="root"></div>',
+    () => `<div id="root"></div>${contentScript}`,
+  ),
+  'utf8',
+);
 
 await rm(ssrDir, { recursive: true, force: true });

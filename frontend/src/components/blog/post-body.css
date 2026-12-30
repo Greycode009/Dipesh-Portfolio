@@ -1,0 +1,86 @@
+.post-body {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.post-body > * + * {
+  margin-top: 1.25em;
+}
+.post-body :is(h2, h3, h4) {
+  margin-top: 2em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.post-body > :first-child {
+  margin-top: 0;
+}
+.post-body h2 {
+  font-size: 1.6em;
+}
+.post-body h3 {
+  font-size: 1.25em;
+}
+.post-body :is(h2, h3, h4) + * {
+  margin-top: 0.6em;
+}
+.post-body a {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--color-primary));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.post-body ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.post-body ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.post-body li + li {
+  margin-top: 0.4em;
+}
+.post-body .contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+.post-body blockquote {
+  border-left: 3px solid rgb(var(--color-primary));
+  padding-left: 1.25em;
+  color: rgb(var(--color-muted));
+}
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.post-body code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+}
+.post-body :not(pre) > code {
+  background: rgb(var(--color-content) / 0.08);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+}
+.post-body pre {
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #171a15;
+  color: #e9ece3;
+  padding: 1.1em 1.25em;
+  line-height: 1.6;
+}
+.post-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.post-body :is(th, td) {
+  border-bottom: 1px solid rgb(var(--color-content) / 0.2);
+  padding: 0.5em 1em 0.5em 0;
+  text-align: left;
+}
+.post-body hr {
+  border-color: rgb(var(--color-content) / 0.2);
+}
