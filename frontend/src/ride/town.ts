@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Builder, seeded } from './builder';
+import { createMela, drawMela, type StallSign } from './mela';
 import type { Road } from './road';
 import { createSign, loadPicture } from './signs';
 import type { Stop, TownPlan } from './stops';
@@ -18,6 +19,7 @@ const BRICK = '#a4533a';
 export interface Town {
   object: THREE.Group;
   animate: (time: number) => void;
+  setStalls: (signs: StallSign[]) => void;
 }
 
 /** A flat strip that follows the road. */
@@ -454,6 +456,7 @@ export function createTown(plan: TownPlan, night: boolean): Town {
     b.at(mark.x, 0.06, mark.z, mark.heading, () => b.box(0.16, 0.02, 2, '#e8dfc8'));
   }
 
+  const mela = createMela();
   const gap = road.length / stops.length;
   stops.forEach((stop, index) => {
     const front = road.at(stop.s, FRONT);
@@ -468,8 +471,10 @@ export function createTown(plan: TownPlan, night: boolean): Town {
       if (stop.kind === 'skills') workshop(b, group, stop, random, night);
       if (stop.kind === 'blog') newsStand(b, group, stop, random);
       if (stop.kind === 'chat') noticeBoard(b, group, stop, random);
+      if (stop.kind === 'mela') drawMela(b);
       if (stop.kind === 'contact') postOffice(b, group, stop, random, night);
     });
+    if (stop.kind === 'mela') group.add(mela.object);
     object.add(group);
 
     // Two houses in each gap, except where the welcome gate stands.
@@ -536,7 +541,9 @@ export function createTown(plan: TownPlan, night: boolean): Town {
 
   return {
     object,
+    setStalls: mela.setStalls,
     animate(time) {
+      mela.animate(time);
       kites.forEach((kite, i) => {
         const { x, y, z } = kite.userData as { x: number; y: number; z: number };
         kite.position.set(x + Math.sin(time * 0.3 + i) * 7, y + Math.sin(time * 0.7 + i * 2) * 2, z);

@@ -9,6 +9,7 @@ const adminNav = [
     items: [
       { to: '/admin', label: 'Overview', end: true },
       { to: '/admin/projects', label: 'Projects' },
+      { to: '/admin/fun', label: 'Fun projects' },
       { to: '/admin/blog', label: 'Blog' },
       { to: '/admin/skills', label: 'Skills' },
       { to: '/admin/timeline', label: 'Timeline' },

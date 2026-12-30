@@ -306,6 +306,7 @@ export function createRide(canvas: HTMLCanvasElement, plan: TownPlan, night: boo
       stick.y = 0;
       if (paused) sound.setEngine(false);
     },
+    setStalls: town.setStalls,
     setSound(on: boolean) {
       soundOn = on;
       sound.setEngine(on);

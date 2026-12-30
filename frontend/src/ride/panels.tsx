@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { sendContactMessage } from '@/api/contact';
+import type { FunProject } from '@/api/fun';
 import { formatPostDate, posts, type PostSummary } from '@/api/posts';
 import ProjectLinks from '@/components/ProjectLinks';
 import { useContent } from '@/hooks/useContent';
@@ -127,6 +128,66 @@ function BlogPanel() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** null while loading. */
+export type FunProjects = FunProject[] | 'failed' | null;
+
+function MelaPanel({ items }: { items: FunProjects }) {
+  if (items === 'failed') return <p className="text-muted">The stalls could not be loaded. Try again in a minute.</p>;
+  if (!items) return <p className="text-muted">Loading the stalls…</p>;
+  if (!items.length) {
+    return <p className="text-muted">The stalls are still being set up. Come back soon.</p>;
+  }
+  return (
+    <>
+      <p className="mb-5 text-muted">
+        Things I made just for fun. They are nowhere else on this site.
+      </p>
+      <ul className="divide-y divide-border border-t border-border">
+        {items.map((item) => (
+          <li key={item.id} className="py-5">
+            {item.image && (
+              <img
+                src={item.image}
+                alt=""
+                loading="lazy"
+                className="mb-4 w-full rounded-lg border border-border"
+              />
+            )}
+            <h3 className="break-words text-lg">{item.title}</h3>
+            <p className="mt-1 break-words text-muted">{item.description}</p>
+            {(item.playUrl || item.sourceUrl) && (
+              <p className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {item.playUrl && (
+                  <a
+                    href={item.playUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Try ${item.title}`}
+                    className="nb-btn-primary"
+                  >
+                    Try it
+                  </a>
+                )}
+                {item.sourceUrl && (
+                  <a
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${item.title}, source code`}
+                    className="link"
+                  >
+                    Source code
+                  </a>
+                )}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -268,13 +329,22 @@ function ContactPanel() {
   );
 }
 
-export default function StopPanel({ stop, onClose }: { stop: Stop; onClose: () => void }) {
+export default function StopPanel({
+  stop,
+  fun,
+  onClose,
+}: {
+  stop: Stop;
+  fun: FunProjects;
+  onClose: () => void;
+}) {
   return (
     <Sheet title={stop.label} onClose={onClose}>
       {stop.project && <ProjectPanel project={stop.project} />}
       {stop.kind === 'about' && <AboutPanel />}
       {stop.kind === 'skills' && <SkillsPanel />}
       {stop.kind === 'blog' && <BlogPanel />}
+      {stop.kind === 'mela' && <MelaPanel items={fun} />}
       {stop.kind === 'chat' && <ChatPanel />}
       {stop.kind === 'contact' && <ContactPanel />}
     </Sheet>

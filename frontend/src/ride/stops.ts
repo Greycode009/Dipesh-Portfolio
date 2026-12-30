@@ -7,6 +7,7 @@ export type StopKind =
   | 'skills'
   | 'blog'
   | 'chat'
+  | 'mela'
   | 'contact';
 
 export interface Stop {
@@ -38,6 +39,7 @@ export function planTown(projects: Project[], bio: Bio): TownPlan {
     { id: 'about', kind: 'about', label: `${first}'s tea stall`, sign: `${first} ko chiya pasal` },
     { id: 'skills', kind: 'skills', label: 'Workshop', sign: 'Workshop' },
     { id: 'blog', kind: 'blog', label: 'News stand', sign: 'News stand' },
+    { id: 'mela', kind: 'mela', label: 'The mela', sign: 'Mela' },
     { id: 'chat', kind: 'chat', label: 'Notice board', sign: 'Notice board' },
     { id: 'contact', kind: 'contact', label: 'Post office', sign: 'Post office' },
   ];
