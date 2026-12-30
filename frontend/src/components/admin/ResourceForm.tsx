@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import MarkdownField from './MarkdownField';
 import type { FieldSpec } from './fields';
 import { formatFieldValue, parseFieldValue, parseTags } from './fields';
 import { SaveBar } from './ui';
@@ -171,6 +172,15 @@ export default function ResourceForm<T>({
             value={text}
             onChange={(event) => set(field.name, event.target.value)}
             className="nb-input resize-y"
+          />
+        );
+        break;
+      case 'markdown':
+        control = (
+          <MarkdownField
+            {...input}
+            value={text}
+            onChange={(event) => set(field.name, event.target.value)}
           />
         );
         break;
