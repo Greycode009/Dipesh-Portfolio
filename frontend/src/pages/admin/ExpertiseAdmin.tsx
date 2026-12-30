@@ -38,7 +38,7 @@ export default function ExpertiseAdmin() {
       }}
       label={(card) => card.title}
       media={(card) => (
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border-2 border-border text-lg">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-lg">
           <i className={card.icon} aria-hidden="true" />
         </span>
       )}

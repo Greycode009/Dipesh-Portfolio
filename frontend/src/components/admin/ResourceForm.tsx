@@ -60,7 +60,7 @@ function TagsInput({
           {value.map((tag, index) => (
             <span
               key={`${tag}-${index}`}
-              className="rounded-full border-2 border-border px-2 font-mono text-xs"
+              className="rounded-full border border-border px-2 font-mono text-xs"
             >
               {tag}
             </span>
@@ -84,7 +84,7 @@ function ImagePreview({ url }: { url: string }) {
       src={url}
       alt="Preview"
       onError={() => setIsBroken(true)}
-      className="mt-2 max-h-40 rounded-[6px] border-2 border-border"
+      className="mt-2 max-h-40 rounded-lg border border-border"
     />
   );
 }
@@ -130,7 +130,7 @@ export default function ResourceForm<T>({
     switch (field.type) {
       case 'boolean':
         control = (
-          <label className="flex items-center gap-2 text-sm font-bold">
+          <label className="flex items-center gap-2 text-sm font-medium">
             <input
               id={id}
               type="checkbox"
@@ -187,7 +187,7 @@ export default function ResourceForm<T>({
         control = (
           <div className="flex items-center gap-3">
             {field.type === 'icon' && (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border-2 border-border text-lg">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-lg">
                 <i className={text} aria-hidden="true" />
               </span>
             )}
@@ -213,7 +213,7 @@ export default function ResourceForm<T>({
     return (
       <div key={field.name}>
         {field.type !== 'boolean' && (
-          <label htmlFor={id} className="mb-1.5 block text-sm font-bold">
+          <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
             {field.label}
             {!field.required && (
               <span className="font-normal text-muted"> (optional)</span>
@@ -246,16 +246,16 @@ export default function ResourceForm<T>({
       }}
       className="nb-box space-y-4 bg-surface p-5"
     >
-      <h2 className="text-lg font-extrabold">{title}</h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
 
       {fields.filter((field) => !field.advanced).map(renderField)}
 
       {advanced.length > 0 && (
         <details
-          className="rounded-[6px] border-2 border-border p-4"
+          className="rounded-lg border border-border p-4"
           open={advanced.some((field) => errors[field.name]) || undefined}
         >
-          <summary className="cursor-pointer text-sm font-bold">
+          <summary className="cursor-pointer text-sm font-medium">
             Advanced
           </summary>
           <div className="mt-4 space-y-4">{advanced.map(renderField)}</div>

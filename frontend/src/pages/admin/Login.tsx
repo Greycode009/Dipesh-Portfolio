@@ -35,7 +35,7 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <form onSubmit={handleSubmit} className="nb-card w-full max-w-sm p-7">
-        <h1 className="font-display text-2xl uppercase">Portfolio CMS</h1>
+        <h1 className="font-display text-2xl">Portfolio CMS</h1>
         <p className="mb-6 mt-1 text-sm text-muted">
           Sign in to edit your content.
         </p>
@@ -48,7 +48,7 @@ export default function Login() {
           </div>
         )}
 
-        <label htmlFor="email" className="mb-1.5 block text-sm font-bold">
+        <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
           Email
         </label>
         <input
@@ -61,7 +61,7 @@ export default function Login() {
           className="nb-input mb-4"
         />
 
-        <label htmlFor="password" className="mb-1.5 block text-sm font-bold">
+        <label htmlFor="password" className="mb-1.5 block text-sm font-medium">
           Password
         </label>
         <input

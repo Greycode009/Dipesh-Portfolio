@@ -141,7 +141,7 @@ export default function PicturesAdmin() {
           return (
             <div
               key={picture.key}
-              className="rounded-[6px] border-2 border-border p-5"
+              className="rounded-lg border border-border p-5"
             >
               <h2 className="font-semibold">{picture.title}</h2>
               <p className="mt-1 text-sm text-muted">{picture.where}</p>
@@ -168,14 +168,14 @@ export default function PicturesAdmin() {
                       }
                       className={
                         picture.aspect +
-                        ' w-full rounded-[6px] border border-border object-cover'
+                        ' w-full rounded-lg border border-border object-cover'
                       }
                     />
                   ) : (
                     <div
                       className={
                         picture.aspect +
-                        ' flex w-full items-center justify-center rounded-[6px] border border-dashed border-border p-4 text-center text-xs text-muted'
+                        ' flex w-full items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted'
                       }
                     >
                       No picture
@@ -186,7 +186,7 @@ export default function PicturesAdmin() {
                 <div className="flex-1">
                   <label
                     htmlFor={picture.key}
-                    className="mb-1.5 block text-sm font-bold"
+                    className="mb-1.5 block text-sm font-medium"
                   >
                     Image link
                   </label>

@@ -218,7 +218,7 @@ export default function ResourceManager<T extends { id: number }>({
 
       {/* Sticks, because the row that caused it may be far down the list. */}
       {(error || notice) && (
-        <div className="sticky top-2 z-20 mb-4 rounded-[6px] bg-background">
+        <div className="sticky top-2 z-20 mb-4 rounded-lg bg-background">
           {error ? (
             <Notice tone="error">{error}</Notice>
           ) : (
@@ -280,12 +280,12 @@ export default function ResourceManager<T extends { id: number }>({
               return (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[6px] border-2 border-border bg-surface p-4"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-border bg-surface p-4"
                 >
                   {media?.(item)}
 
                   <div className="min-w-0 flex-1 basis-52">
-                    <p className="flex flex-wrap items-center gap-2 break-words font-bold">
+                    <p className="flex flex-wrap items-center gap-2 break-words font-medium">
                       {label(item)}
                       {badges?.(item)}
                     </p>

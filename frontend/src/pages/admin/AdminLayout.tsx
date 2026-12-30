@@ -63,7 +63,7 @@ export default function AdminLayout() {
     return (
       <div className="mx-auto max-w-md px-4 py-20">
         <div className="nb-card p-6" role="alert">
-          <h1 className="text-xl font-extrabold">Could not reach the server</h1>
+          <h1 className="text-xl font-semibold">Could not reach the server</h1>
           <p className="mb-5 mt-2 text-muted">
             You are still signed in. It may be starting up, so give it a moment
             and try again.
@@ -82,9 +82,9 @@ export default function AdminLayout() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-border pb-5">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div className="min-w-0">
-          <p className="font-display text-lg uppercase">Portfolio CMS</p>
+          <p className="font-display text-lg">Portfolio CMS</p>
           <p className="truncate text-sm text-muted">{email}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -110,7 +110,7 @@ export default function AdminLayout() {
         >
           {adminNav.map((group) => (
             <div key={group.heading} className="contents lg:block">
-              <p className="mb-1.5 hidden text-xs font-bold text-muted lg:block">
+              <p className="mb-1.5 hidden text-xs font-medium text-muted lg:block">
                 {group.heading}
               </p>
               <div className="contents lg:flex lg:flex-col lg:gap-1">
@@ -120,7 +120,7 @@ export default function AdminLayout() {
                     to={item.to}
                     end={'end' in item}
                     className={({ isActive }) =>
-                      `rounded-[6px] border-2 px-3 py-1.5 text-sm font-bold transition-colors ${
+                      `rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                         isActive
                           ? 'border-border bg-primary text-on-primary'
                           : 'border-border hover:bg-primary/10 lg:border-transparent'

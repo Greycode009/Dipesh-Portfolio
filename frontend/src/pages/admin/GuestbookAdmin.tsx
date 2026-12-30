@@ -89,10 +89,10 @@ export default function GuestbookAdmin() {
             {visible.map((entry) => (
               <li
                 key={entry.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-[6px] border-2 border-border bg-surface p-4"
+                className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-surface p-4"
               >
                 <div className="min-w-0 flex-1 basis-60">
-                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
                     {entry.name}
                     {!entry.approved && <Badge strong>Hidden</Badge>}
                   </p>

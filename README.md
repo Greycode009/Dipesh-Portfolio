@@ -28,11 +28,10 @@ Animations do not initialise while the page is hidden. Applying their start
 states in a background tab would hide the content and then freeze, because
 requestAnimationFrame is throttled there.
 
-The design is neo-brutalist: a warm paper ground, white cards outlined in
-heavy ink with hard offset shadows and no blur, pill-shaped tags, chunky
-uppercase display type (Archivo Black) with monospace labels (JetBrains Mono),
-and one loud accent — electric violet. Dark mode inverts the ink: paper-white
-borders and shadows on near-black.
+The palette comes from the hero photo: a pale leaf-tinted ground, deep green for
+actions, and marigold for the few things worth noticing. Structure is hairlines
+and space rather than boxes and shadows. Everything is set in Anek Latin, with
+headings a little wider.
 
 Shared pieces live in the `@layer components` block of `src/styles/index.css`
 as `nb-*` classes (`nb-box`, `nb-shadow`, `nb-card`, `nb-btn`, `nb-pill`,

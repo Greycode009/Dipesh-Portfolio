@@ -54,7 +54,7 @@ export function ContentProvider({ initial = null, children }: ContentProviderPro
       <div className="flex min-h-screen items-center justify-center bg-background p-6 text-content">
         {failed ? (
           <div className="nb-card max-w-md p-8">
-            <p className="font-display text-xl uppercase">Content unavailable</p>
+            <p className="font-display text-xl">Content unavailable</p>
             <p className="mt-3 font-medium leading-snug text-muted">
               This site loads its content from the CMS API, which is not
               responding. Nothing is cached locally, so there is nothing to
@@ -62,7 +62,7 @@ export function ContentProvider({ initial = null, children }: ContentProviderPro
             </p>
           </div>
         ) : (
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+          <p className="font-mono text-xs text-muted">
             Loading…
           </p>
         )}

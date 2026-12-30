@@ -56,8 +56,8 @@ export default function GitHubImport({ onDraft }: GitHubImportProps) {
   };
 
   return (
-    <div className="rounded-[6px] border-2 border-border bg-surface p-5">
-      <h2 className="mb-1 font-extrabold">Import from GitHub</h2>
+    <div className="rounded-lg border border-border bg-surface p-5">
+      <h2 className="mb-1 font-semibold">Import from GitHub</h2>
       <p className="mb-4 text-sm text-muted">
         Paste a repository and the form fills itself in — title, description,
         topics, live demo, stars.

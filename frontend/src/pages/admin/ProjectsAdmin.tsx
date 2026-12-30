@@ -40,7 +40,7 @@ const fields: readonly FieldSpec<Project>[] = [
     name: 'image',
     label: 'Screenshot URL',
     type: 'image',
-    help: 'Leave blank if there is nothing to show — the card falls back to a code block.',
+    help: 'Leave blank if there is nothing to show. The project is then listed without a picture.',
   },
   { name: 'githubUrl', label: 'GitHub URL', type: 'url', required: true },
   {
@@ -113,7 +113,7 @@ export default function ProjectsAdmin() {
             src={project.image}
             alt=""
             loading="lazy"
-            className="h-14 w-20 shrink-0 rounded-[6px] border-2 border-border object-cover"
+            className="h-14 w-20 shrink-0 rounded-lg border border-border object-cover"
           />
         )
       }

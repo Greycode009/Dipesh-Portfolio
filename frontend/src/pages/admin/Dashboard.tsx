@@ -61,7 +61,7 @@ export default function Dashboard() {
               <Link
                 key={tile.label}
                 to={tile.to}
-                className="rounded-[6px] border-2 border-border bg-surface p-4 transition-colors hover:bg-primary/10"
+                className="rounded-lg border border-border bg-surface p-4 transition-colors hover:bg-primary/10"
               >
                 <p className="font-display text-3xl">{tile.value}</p>
                 <p className="mt-1 text-sm text-muted">{tile.label}</p>
@@ -69,13 +69,13 @@ export default function Dashboard() {
             ))}
           </div>
 
-          <h2 className="mb-3 text-lg font-extrabold">Waiting for you</h2>
+          <h2 className="mb-3 text-lg font-semibold">Waiting for you</h2>
           {overview.pending.length + overview.drafts.length === 0 ? (
             <p className="text-muted">
               Nothing. No unpublished projects and no messages to review.
             </p>
           ) : (
-            <ul className="divide-y-2 divide-border rounded-[6px] border-2 border-border bg-surface">
+            <ul className="divide-y-2 divide-border rounded-lg border border-border bg-surface">
               {overview.pending.length > 0 && (
                 <li className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <span>

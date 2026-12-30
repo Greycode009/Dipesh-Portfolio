@@ -3,52 +3,63 @@
 @tailwind utilities;
 
 /**
- * Neo-brutalism: a warm paper ground, white cards outlined in heavy ink, hard
- * offset shadows with no blur, and one loud accent.
+ * Evening light in Nepalgunj: pale leaf-tinted ground, deep green for actions,
+ * marigold for the few things worth noticing. Structure comes from hairlines
+ * and space, not from boxes and shadows.
  *
  * Colours are space-separated RGB channels so Tailwind's opacity modifiers
- * work against the active theme. `border` doubles as the shadow colour —
- * ink on paper, paper on ink — which is what keeps the dark theme from
- * looking like the light one with the lights off.
+ * work against the active theme.
  */
 @layer base {
   :root,
   [data-theme='light'] {
-    --color-background: 251 247 239;
-    --color-surface: 255 255 255;
-    --color-border: 17 17 17;
-    --color-content: 17 17 17;
-    --color-muted: 92 87 80;
-    --color-primary: 77 61 247;
-    --color-secondary: 54 40 196;
-    --color-on-primary: 255 255 255;
+    --color-background: 245 246 241;
+    --color-surface: 253 253 251;
+    --color-border: 217 221 209;
+    --color-content: 27 33 24;
+    --color-muted: 88 96 81;
+    --color-primary: 34 77 53;
+    --color-secondary: 24 58 39;
+    --color-accent: 244 168 38;
     --color-danger: 185 28 28;
+    --color-on-primary: 255 255 255;
+    --color-on-accent: 27 33 24;
   }
 
   [data-theme='dark'] {
-    --color-background: 21 21 21;
-    --color-surface: 33 33 33;
-    --color-border: 245 243 238;
-    --color-content: 245 243 238;
-    --color-muted: 168 163 154;
-    --color-primary: 145 132 255;
-    --color-secondary: 120 106 245;
-    --color-on-primary: 17 17 17;
+    --color-background: 20 22 19;
+    --color-surface: 28 31 26;
+    --color-border: 51 56 48;
+    --color-content: 233 236 227;
+    --color-muted: 161 169 152;
+    --color-primary: 176 208 182;
+    --color-secondary: 200 224 204;
+    --color-accent: 244 168 38;
     --color-danger: 248 128 128;
+    --color-on-primary: 20 28 20;
+    --color-on-accent: 27 33 24;
   }
 
   body {
     @apply bg-background text-content antialiased;
-    font-family: Archivo, system-ui, sans-serif;
+    font-family: 'Anek Latin', system-ui, sans-serif;
+    font-size: 1.0625rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold;
+    text-wrap: balance;
   }
 
   ::selection {
-    background-color: rgb(var(--color-primary));
-    color: rgb(var(--color-on-primary));
+    background-color: rgb(var(--color-accent));
+    color: rgb(var(--color-on-accent));
   }
 
   :focus-visible {
-    outline: 3px solid rgb(var(--color-primary));
+    outline: 2px solid rgb(var(--color-primary));
     outline-offset: 3px;
   }
 
@@ -63,116 +74,67 @@
   }
 }
 
+/* The `nb-` prefix is historical; the admin and public pages share these. */
 @layer components {
-  /* The section label: 01 / WHAT I DO */
+  .shell {
+    @apply mx-auto max-w-[80rem] px-5 sm:px-8;
+  }
+
   .eyebrow {
-    @apply font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted;
+    @apply text-sm font-medium text-muted;
   }
 
-  /* Outlined block. Everything on the page is one of these. */
   .nb-box {
-    @apply rounded-[6px] border-[3px] border-border;
-  }
-
-  .nb-shadow {
-    box-shadow: 5px 5px 0 0 rgb(var(--color-border));
-  }
-
-  .nb-shadow-lg {
-    box-shadow: 8px 8px 0 0 rgb(var(--color-border));
-  }
-
-  /* Accent-coloured shadow, for blocks that already sit on ink. */
-  .nb-shadow-accent {
-    box-shadow: 5px 5px 0 0 rgb(var(--color-primary));
+    @apply rounded-xl border border-border;
   }
 
   .nb-card {
-    @apply nb-box nb-shadow bg-surface;
-  }
-
-  /*
-   * Pressable things move into their own shadow. Transform and box-shadow are
-   * the two properties a browser can animate without re-laying-out the page.
-   */
-  .nb-press {
-    @apply transition-[transform,box-shadow] duration-100 ease-out;
-  }
-
-  .nb-press:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 7px 7px 0 0 rgb(var(--color-border));
-  }
-
-  .nb-press:active {
-    transform: translate(5px, 5px);
-    box-shadow: 0 0 0 0 rgb(var(--color-border));
-  }
-
-  /*
-   * Hover lift for cards that are not buttons. Written here rather than as
-   * arbitrary Tailwind utilities: the shadow needs a theme custom property,
-   * and a plain transform avoids fighting Tailwind's transform variables.
-   */
-  .nb-lift {
-    @apply transition-[transform,box-shadow] duration-200 ease-out;
-  }
-
-  /* Same gesture as the buttons, scaled to the card's larger shadow. */
-  .nb-lift:hover {
-    transform: translate(-4px, -4px);
-    box-shadow: 12px 12px 0 0 rgb(var(--color-border));
+    @apply nb-box bg-surface;
   }
 
   .nb-btn {
-    @apply nb-box nb-shadow nb-press inline-flex items-center justify-center gap-2
-      px-6 py-3 text-sm font-extrabold uppercase tracking-wide;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg
+      border border-transparent px-5 font-medium
+      transition-[color,background-color,border-color,transform] duration-150
+      active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .nb-btn-primary {
-    @apply nb-btn bg-primary text-on-primary;
+    @apply nb-btn bg-primary text-on-primary hover:bg-secondary;
   }
 
   .nb-btn-plain {
-    @apply nb-btn bg-surface text-content;
+    @apply nb-btn border-border bg-surface text-content hover:border-content/40;
   }
 
-  /* Compact controls for the CMS, where a row holds several at once. */
+  /* Compact controls: filters, and the CMS where a row holds several at once. */
   .nb-btn-sm {
-    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[6px]
-      border-2 border-border bg-surface px-3 py-1 text-sm font-bold
-      transition-colors hover:bg-primary/10 disabled:cursor-not-allowed
-      disabled:opacity-40;
+    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg
+      border border-border bg-surface px-3 text-[0.9375rem] font-medium
+      transition-colors duration-150 hover:border-content/40
+      disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .nb-btn-danger {
-    @apply nb-btn-sm border-danger text-danger hover:bg-danger/10;
+    @apply nb-btn-sm text-danger hover:border-danger hover:bg-danger/10;
   }
 
   .nb-input {
-    @apply w-full rounded-[6px] border-2 border-border bg-background px-3 py-2
-      outline-none focus:border-primary focus:ring-2 focus:ring-primary/30
+    @apply w-full rounded-lg border border-content/30 bg-surface px-3 py-2.5
+      outline-none transition-colors duration-150 placeholder:text-muted
+      focus:border-primary focus:ring-2 focus:ring-primary/25
       aria-[invalid=true]:border-danger;
   }
 
-  .nb-pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-border
-      bg-surface px-3 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-wider;
+  /* Text link: the marigold line is the site's one recurring mark. */
+  .link {
+    @apply font-medium underline decoration-accent decoration-2 underline-offset-4
+      transition-colors duration-150 hover:decoration-content;
   }
 
-  /*
-   * Marker-pen highlight behind a word. Painted as a background gradient
-   * rather than a pseudo-element: a negative z-index would put it behind the
-   * section's own background and disappear.
-   */
-  .nb-mark {
-    background-image: linear-gradient(
-      to top,
-      transparent 0.02em,
-      rgb(var(--color-primary)) 0.02em,
-      rgb(var(--color-primary)) 0.46em,
-      transparent 0.46em
-    );
-    padding-inline: 0.08em;
+  /* Both icons ship in the HTML so the prerendered page suits either theme. */
+  [data-theme='dark'] .icon-sun,
+  :root:not([data-theme='dark']) .icon-moon {
+    display: none;
   }
 }

@@ -91,7 +91,7 @@ export default function BioAdmin() {
     input: InputHTMLAttributes<HTMLInputElement> = {},
   ) => (
     <div>
-      <label htmlFor={key} className="mb-1.5 block text-sm font-bold">
+      <label htmlFor={key} className="mb-1.5 block text-sm font-medium">
         {label}
       </label>
       <input
@@ -120,7 +120,7 @@ export default function BioAdmin() {
         {text('Headline', 'headline', { required: true })}
 
         <div>
-          <label htmlFor="roles" className="mb-1.5 block text-sm font-bold">
+          <label htmlFor="roles" className="mb-1.5 block text-sm font-medium">
             Roles
           </label>
           <input
@@ -136,7 +136,7 @@ export default function BioAdmin() {
         <div>
           <label
             htmlFor="homeIntro"
-            className="mb-1.5 block text-sm font-bold"
+            className="mb-1.5 block text-sm font-medium"
           >
             Home intro
           </label>
@@ -149,8 +149,8 @@ export default function BioAdmin() {
           />
         </div>
 
-        <fieldset className="rounded-[6px] border border-border p-4">
-          <legend className="px-1.5 text-sm font-bold">Hero stat</legend>
+        <fieldset className="rounded-lg border border-border p-4">
+          <legend className="px-1.5 text-sm font-medium">Hero stat</legend>
           <p className="mb-3 text-xs text-muted">
             The third box beside your name. The other two count your published
             projects and your skills, so they keep themselves up to date.
@@ -162,7 +162,7 @@ export default function BioAdmin() {
         </fieldset>
 
         <div>
-          <label htmlFor="story" className="mb-1.5 block text-sm font-bold">
+          <label htmlFor="story" className="mb-1.5 block text-sm font-medium">
             Story
           </label>
           <textarea
@@ -178,7 +178,7 @@ export default function BioAdmin() {
         </div>
 
         <div>
-          <label htmlFor="quote" className="mb-1.5 block text-sm font-bold">
+          <label htmlFor="quote" className="mb-1.5 block text-sm font-medium">
             Quote
           </label>
           <textarea

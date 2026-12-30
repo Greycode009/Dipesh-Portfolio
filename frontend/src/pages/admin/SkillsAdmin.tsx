@@ -58,7 +58,7 @@ export default function SkillsAdmin() {
       emptyDraft={emptyDraft}
       label={(skill) => skill.name}
       media={(skill) => (
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border-2 border-border text-lg">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border text-lg">
           <i className={skill.icon} aria-hidden="true" />
         </span>
       )}

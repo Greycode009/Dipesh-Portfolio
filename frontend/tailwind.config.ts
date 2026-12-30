@@ -21,32 +21,22 @@ export default {
         muted: themeColor('muted'),
         danger: themeColor('danger'),
         'on-primary': themeColor('on-primary'),
+        accent: themeColor('accent'),
+        'on-accent': themeColor('on-accent'),
       },
       fontFamily: {
-        sans: ['Archivo', 'system-ui', 'sans-serif'],
-        display: ['"Archivo Black"', 'Archivo', 'system-ui', 'sans-serif'],
+        sans: ['"Anek Latin"', 'system-ui', 'sans-serif'],
+        // Same family, set wider for headings.
+        display: [
+          '"Anek Latin", system-ui, sans-serif',
+          { fontVariationSettings: '"wdth" 112' },
+        ],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
         // Only the easter-egg room uses this.
         pixel: ['"Press Start 2P"', 'ui-monospace', 'monospace'],
       },
-      keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
-      },
-      animation: {
-        marquee: 'marquee 40s linear infinite',
-      },
-      fontSize: {
-        display: [
-          'clamp(2.75rem, 11vw, 8rem)',
-          { lineHeight: '0.85', letterSpacing: '-0.04em' },
-        ],
-        headline: [
-          'clamp(2rem, 6vw, 4rem)',
-          { lineHeight: '0.9', letterSpacing: '-0.03em' },
-        ],
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

@@ -45,7 +45,7 @@ export default function AccountAdmin() {
     help?: string,
   ) => (
     <div>
-      <label htmlFor={key} className="mb-1.5 block text-sm font-bold">
+      <label htmlFor={key} className="mb-1.5 block text-sm font-medium">
         {label}
       </label>
       <input

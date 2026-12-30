@@ -29,7 +29,7 @@ export function PageHeader({
   return (
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 max-w-2xl">
-        <h1 className="font-display text-3xl uppercase tracking-tight">
+        <h1 className="font-display text-3xl">
           {title}
         </h1>
         {children && <p className="mt-2 text-muted">{children}</p>}
@@ -50,7 +50,7 @@ export function Notice({
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`break-words rounded-[6px] border-2 p-3 text-sm font-medium ${
+      className={`break-words rounded-lg border p-3 text-sm font-medium ${
         tone === 'error'
           ? 'border-danger bg-danger/10 text-danger'
           : 'border-primary bg-primary/10'
@@ -70,7 +70,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-block rounded-full border-2 border-border px-2 font-mono text-[0.7rem] font-bold ${
+      className={`inline-block rounded-full border border-border px-2 font-mono text-[0.7rem] font-medium ${
         strong ? 'bg-primary text-on-primary' : 'bg-background'
       }`}
     >

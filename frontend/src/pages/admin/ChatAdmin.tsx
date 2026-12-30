@@ -91,7 +91,7 @@ export default function ChatAdmin() {
           Nobody has said anything yet.
         </p>
       ) : (
-        <ul className="divide-y-2 divide-border rounded-[6px] border-2 border-border bg-surface">
+        <ul className="divide-y-2 divide-border rounded-lg border border-border bg-surface">
           {messages.map((message) => (
             <li
               key={message.id}

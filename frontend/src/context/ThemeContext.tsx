@@ -49,7 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute('data-theme', theme);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#151515' : '#fbf7ef');
+      ?.setAttribute('content', theme === 'dark' ? '#141613' : '#f5f6f1');
   }, [theme]);
 
   // Follow the system while the visitor has not made an explicit choice.
