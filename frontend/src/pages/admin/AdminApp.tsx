@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
+import AccountAdmin from './AccountAdmin';
 import AdminLayout from './AdminLayout';
 import BioAdmin from './BioAdmin';
 import ChatAdmin from './ChatAdmin';
@@ -33,6 +34,7 @@ export default function AdminApp() {
           <Route path="pictures" element={<PicturesAdmin />} />
           <Route path="guestbook" element={<GuestbookAdmin />} />
           <Route path="chat" element={<ChatAdmin />} />
+          <Route path="account" element={<AccountAdmin />} />
         </Route>
       </Routes>
     </AuthProvider>

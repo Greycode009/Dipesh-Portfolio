@@ -31,6 +31,13 @@ export const auth = {
     auth: true,
   }),
   logout: () => setToken(null),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ ok: boolean }>('/api/auth/change-password', {
+      method: 'POST',
+      body: { currentPassword, newPassword },
+      auth: true,
+      keepSessionOn401: true,
+    }),
 };
 
 /** CRUD surface matching the backend's shared router. */
