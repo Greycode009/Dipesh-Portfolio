@@ -83,6 +83,11 @@ those files — it falls back to `dist/index.html` for every path, so a route
 other than `/` will look wrong locally. Inspect the generated files directly,
 or deploy, to check prerendering.
 
+Blog posts are the exception: they are published without a deploy, so
+`frontend/api/post.js` (a Vercel function) serves `/blog/:slug` and fills in
+each post's title, summary and cover picture for link previews. Locally Vite
+serves the page without those tags.
+
 ## Deployment
 
 Full walkthrough in [DEPLOYMENT.md](DEPLOYMENT.md). The two settings that catch
