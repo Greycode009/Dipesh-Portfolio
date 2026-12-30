@@ -27,6 +27,7 @@ const adminNav = [
   {
     heading: 'Visitors',
     items: [
+      { to: '/admin/mail', label: 'Mail' },
       { to: '/admin/guestbook', label: 'Guestbook' },
       { to: '/admin/chat', label: 'Chat' },
     ],

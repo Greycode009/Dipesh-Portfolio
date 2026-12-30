@@ -10,6 +10,7 @@ import ExpertiseAdmin from './ExpertiseAdmin';
 import FunAdmin from './FunAdmin';
 import GuestbookAdmin from './GuestbookAdmin';
 import Login from './Login';
+import MailAdmin from './MailAdmin';
 import PicturesAdmin from './PicturesAdmin';
 import ProjectsAdmin from './ProjectsAdmin';
 import SkillsAdmin from './SkillsAdmin';
@@ -36,6 +37,7 @@ export default function AdminApp() {
           <Route path="socials" element={<SocialsAdmin />} />
           <Route path="bio" element={<BioAdmin />} />
           <Route path="pictures" element={<PicturesAdmin />} />
+          <Route path="mail" element={<MailAdmin />} />
           <Route path="guestbook" element={<GuestbookAdmin />} />
           <Route path="chat" element={<ChatAdmin />} />
           <Route path="account" element={<AccountAdmin />} />
