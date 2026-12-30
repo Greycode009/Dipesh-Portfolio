@@ -156,14 +156,16 @@ export default function Home() {
         </div>
 
         <figure className="md:col-span-5">
-          <div className="overflow-hidden rounded-2xl" data-hero-portrait>
+          {/* Lazy, so phones, where it is hidden, never download it. */}
+          <div className="hidden overflow-hidden rounded-2xl md:block" data-hero-portrait>
             <img
               src={bio.avatarUrl}
+              loading="lazy"
               alt={bio.name}
               className="aspect-[4/5] w-full object-cover"
             />
           </div>
-          <figcaption data-hero-item className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm">
+          <figcaption data-hero-item className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm md:mt-3">
             <span className="flex items-center gap-2">
               <span
                 aria-hidden="true"
