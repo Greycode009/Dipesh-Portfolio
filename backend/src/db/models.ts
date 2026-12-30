@@ -5,6 +5,7 @@
 export { Admin } from '@/features/auth/admin.model';
 export { Bio } from '@/features/bio/bio.model';
 export { ChatMessage } from '@/features/chat/chatMessage.model';
+export { ContactMessage } from '@/features/messages/contactMessage.model';
 export { Expertise } from '@/features/expertise/expertise.model';
 export { FunProject } from '@/features/fun/funProject.model';
 export { GuestbookEntry } from '@/features/guestbook/guestbookEntry.model';
