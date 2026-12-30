@@ -7,6 +7,7 @@ const items = [
   { to: '/', label: 'Home', end: true },
   { to: '/projects', label: 'Work' },
   { to: '/about', label: 'About' },
+  { to: '/blog', label: 'Blog' },
   { to: '/contact', label: 'Contact' },
 ];
 
