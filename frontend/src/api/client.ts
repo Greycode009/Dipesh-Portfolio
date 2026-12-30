@@ -33,16 +33,31 @@ export function setToken(token: string | null): void {
   }
 }
 
+const expiryListeners = new Set<() => void>();
+
+/** Runs when the API rejects the stored token. Returns an unsubscribe. */
+export function onSessionExpired(listener: () => void): () => void {
+  expiryListeners.add(listener);
+  return () => {
+    expiryListeners.delete(listener);
+  };
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** Send the admin token. Public reads do not need it. */
   auth?: boolean;
+  /**
+   * Leave the session alone on a 401. For calls where that status can mean
+   * something else, such as a mistyped current password.
+   */
+  keepSessionOn401?: boolean;
 }
 
 export async function request<T>(
   path: string,
-  { method = 'GET', body, auth = false }: RequestOptions = {},
+  { method = 'GET', body, auth = false, keepSessionOn401 = false }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -70,7 +85,10 @@ export async function request<T>(
 
   if (!response.ok) {
     // An expired token should not leave the admin UI in a half-signed-in state.
-    if (response.status === 401 && auth) setToken(null);
+    if (response.status === 401 && auth && !keepSessionOn401) {
+      setToken(null);
+      expiryListeners.forEach((listener) => listener());
+    }
     throw new ApiError(
       response.status,
       payload?.error ?? `Request failed with ${response.status}`,
