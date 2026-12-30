@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { isImageUrl } from '@/api/images';
 import MarkdownField from './MarkdownField';
+import UploadButton from './UploadButton';
 import type { FieldSpec } from './fields';
 import { formatFieldValue, parseFieldValue, parseTags } from './fields';
 import { SaveBar } from './ui';
@@ -74,7 +76,7 @@ function TagsInput({
 
 function ImagePreview({ url }: { url: string }) {
   const [isBroken, setIsBroken] = useState(false);
-  if (!/^https?:\/\/./.test(url)) return null;
+  if (!isImageUrl(url)) return null;
 
   return isBroken ? (
     <p className="mt-2 text-sm text-danger">
@@ -180,7 +182,7 @@ export default function ResourceForm<T>({
           <MarkdownField
             {...input}
             value={text}
-            onChange={(event) => set(field.name, event.target.value)}
+            onValueChange={(next) => set(field.name, next)}
           />
         );
         break;
@@ -195,7 +197,9 @@ export default function ResourceForm<T>({
         break;
       default:
         control = (
-          <div className="flex items-center gap-3">
+          <div
+            className={`flex items-center gap-3 ${field.type === 'image' ? 'flex-wrap sm:flex-nowrap' : ''}`}
+          >
             {field.type === 'icon' && (
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border-2 border-border text-lg">
                 <i className={text} aria-hidden="true" />
@@ -204,7 +208,7 @@ export default function ResourceForm<T>({
             <input
               {...input}
               type={
-                { number: 'number', date: 'date', url: 'url', image: 'url' }[
+                { number: 'number', date: 'date', url: 'url' }[
                   field.type as string
                 ] ?? 'text'
               }
@@ -216,6 +220,12 @@ export default function ResourceForm<T>({
               }
               className="nb-input"
             />
+            {field.type === 'image' && (
+              <UploadButton
+                describedAs={`Upload ${field.label.toLowerCase()}`}
+                onUploaded={(url) => set(field.name, url)}
+              />
+            )}
           </div>
         );
     }

@@ -30,9 +30,10 @@ const fields: readonly FieldSpec<Post>[] = [
   },
   {
     name: 'coverImage',
-    label: 'Cover picture URL',
+    label: 'Cover picture',
     type: 'image',
-    help: 'Also the picture people see when the link is shared.',
+    placeholder: 'https://...',
+    help: 'Upload one or paste a link. Also the picture people see when the post is shared.',
   },
   { name: 'tags', label: 'Tags', type: 'tags', help: 'Comma separated.' },
   { name: 'date', label: 'Date', type: 'date', required: true, column: true },
@@ -67,7 +68,9 @@ const toMarkdown = (post: Post) =>
     `*Originally published at [${window.location.host}](${postUrl(post.slug)}).*`,
   ]
     .filter(Boolean)
-    .join('\n\n');
+    .join('\n\n')
+    // Uploaded pictures need the full address once they leave this site.
+    .replace(/\]\(\/images\//g, `](${window.location.origin}/images/`);
 
 export default function BlogAdmin() {
   return (

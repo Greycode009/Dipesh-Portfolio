@@ -38,7 +38,7 @@ const fields: readonly FieldSpec<Project>[] = [
   },
   {
     name: 'image',
-    label: 'Screenshot URL',
+    label: 'Screenshot',
     type: 'image',
     help: 'Leave blank if there is nothing to show — the card falls back to a code block.',
   },
