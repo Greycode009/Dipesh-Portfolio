@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { ApiError } from '@/api/client';
+import { Navigate, useLocation } from 'react-router-dom';
+import { Notice, describeError } from '@/components/admin/ui';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function Login() {
-  const { signIn, isAuthenticated, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const { signIn, isAuthenticated, isLoading, hasExpired } = useAuth();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,7 +13,12 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (isLoading) return <p className="p-8 text-muted">Loading...</p>;
-  if (isAuthenticated) return <Navigate to="/admin" replace />;
+  if (isAuthenticated) {
+    // Back to whichever page asked for the sign-in.
+    const from = (location.state as { from?: { pathname: string } } | null)
+      ?.from?.pathname;
+    return <Navigate to={from ?? '/admin'} replace />;
+  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -21,29 +26,29 @@ export default function Login() {
     setError('');
     try {
       await signIn(email, password);
-      navigate('/admin', { replace: true });
     } catch (cause) {
-      setError(
-        cause instanceof ApiError ? cause.message : 'Could not sign in.',
-      );
-    } finally {
+      setError(describeError(cause));
       setIsSubmitting(false);
     }
   };
 
-  const inputClass =
-    'w-full rounded-lg border border-border bg-background px-4 py-3 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20';
-
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-primary/20 bg-surface p-8"
-      >
-        <h1 className="mb-1 text-2xl font-bold text-primary">Portfolio CMS</h1>
-        <p className="mb-8 text-sm text-muted">Sign in to edit your content.</p>
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <form onSubmit={handleSubmit} className="nb-card w-full max-w-sm p-7">
+        <h1 className="font-display text-2xl uppercase">Portfolio CMS</h1>
+        <p className="mb-6 mt-1 text-sm text-muted">
+          Sign in to edit your content.
+        </p>
 
-        <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
+        {hasExpired && !error && (
+          <div className="mb-4">
+            <Notice tone="error">
+              Your session expired. Sign in to carry on.
+            </Notice>
+          </div>
+        )}
+
+        <label htmlFor="email" className="mb-1.5 block text-sm font-bold">
           Email
         </label>
         <input
@@ -53,10 +58,10 @@ export default function Login() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className={`${inputClass} mb-4`}
+          className="nb-input mb-4"
         />
 
-        <label htmlFor="password" className="mb-1.5 block text-sm font-medium">
+        <label htmlFor="password" className="mb-1.5 block text-sm font-bold">
           Password
         </label>
         <input
@@ -66,19 +71,19 @@ export default function Login() {
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className={`${inputClass} mb-6`}
+          className="nb-input mb-5"
         />
 
         {error && (
-          <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-            {error}
-          </p>
+          <div className="mb-4">
+            <Notice tone="error">{error}</Notice>
+          </div>
         )}
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-60"
+          className="nb-btn-primary w-full disabled:opacity-60"
         >
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
