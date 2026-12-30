@@ -3,6 +3,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import AccountAdmin from './AccountAdmin';
 import AdminLayout from './AdminLayout';
 import BioAdmin from './BioAdmin';
+import BlogAdmin from './BlogAdmin';
 import ChatAdmin from './ChatAdmin';
 import Dashboard from './Dashboard';
 import ExpertiseAdmin from './ExpertiseAdmin';
@@ -26,6 +27,7 @@ export default function AdminApp() {
         <Route element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="projects" element={<ProjectsAdmin />} />
+          <Route path="blog" element={<BlogAdmin />} />
           <Route path="skills" element={<SkillsAdmin />} />
           <Route path="timeline" element={<TimelineAdmin />} />
           <Route path="expertise" element={<ExpertiseAdmin />} />
