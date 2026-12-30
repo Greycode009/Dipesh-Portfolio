@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { chat, openChatStream, type ChatMessage } from '@/api/chat';
+import BannedWords from '@/components/admin/BannedWords';
 import { Notice, PageHeader, describeError } from '@/components/admin/ui';
 
 /** Newest first, unlike the public widget: moderating starts with what is new. */
@@ -77,6 +78,8 @@ export default function ChatAdmin() {
           ? 'New messages appear here by themselves.'
           : 'Not connected live, so reload to see new messages.'}
       </PageHeader>
+
+      <BannedWords />
 
       {error && (
         <div className="mb-4">

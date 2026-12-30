@@ -12,6 +12,7 @@ import { funRouter } from '@/features/fun/fun.routes';
 import { githubRouter } from '@/features/github/github.routes';
 import { guestbookRouter } from '@/features/guestbook/guestbook.routes';
 import { imagesRouter } from '@/features/images/images.routes';
+import { messagesRouter } from '@/features/messages/messages.routes';
 import { postsRouter } from '@/features/posts/posts.routes';
 import { projectsRouter } from '@/features/projects/projects.routes';
 import { skillsRouter } from '@/features/skills/skills.routes';
@@ -56,6 +57,7 @@ export function createApp() {
   app.use('/api/expertise', expertiseRouter);
   app.use('/api/bio', bioRouter);
   app.use('/api/guestbook', guestbookRouter);
+  app.use('/api/messages', messagesRouter);
   app.use('/api/github', githubRouter);
   app.use('/api/chat', chatRouter);
 

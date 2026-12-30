@@ -1,35 +1,47 @@
-import emailjs from '@emailjs/browser';
+import { ApiError, request } from './client';
 
-/**
- * Contact delivery. This is the seam that moves to our own Express API in
- * Phase 2 — only the body of `sendContactMessage` changes, not its callers.
- *
- * Credentials come from env now rather than being committed in source. See
- * `.env.example`.
- */
-const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
+/** A message from the contact form, as the admin sees it. */
 export interface ContactMessage {
+  id: number;
   name: string;
   email: string;
   subject: string;
   message: string;
+  read: boolean;
+  createdAt: string;
 }
 
-export class ContactError extends Error {}
-
-export async function sendContactMessage(
-  form: HTMLFormElement,
-): Promise<void> {
-  if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-    throw new ContactError(
-      'Contact form is not configured. Set the VITE_EMAILJS_* environment variables.',
-    );
+/** Saves the form's fields to the inbox in the admin. */
+export async function sendContactMessage(form: HTMLFormElement): Promise<void> {
+  try {
+    await request('/api/messages', {
+      method: 'POST',
+      body: Object.fromEntries(new FormData(form)),
+    });
+  } catch (cause) {
+    if (cause instanceof ApiError && cause.status === 0) {
+      throw new Error('Could not send your message. Try again in a minute.');
+    }
+    // Say what to fix rather than only that something was wrong.
+    if (cause instanceof ApiError && Array.isArray(cause.details)) {
+      throw new Error(
+        (cause.details as { message: string }[])
+          .map((detail) => detail.message)
+          .join('. '),
+      );
+    }
+    throw cause;
   }
-
-  await emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, form, {
-    publicKey: PUBLIC_KEY,
-  });
 }
+
+export const inbox = {
+  list: () => request<ContactMessage[]>('/api/messages', { auth: true }),
+  setRead: (id: number, read: boolean) =>
+    request<ContactMessage>(`/api/messages/${id}`, {
+      method: 'PATCH',
+      body: { read },
+      auth: true,
+    }),
+  remove: (id: number) =>
+    request<void>(`/api/messages/${id}`, { method: 'DELETE', auth: true }),
+};

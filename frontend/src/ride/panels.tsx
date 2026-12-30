@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { sendContactMessage } from '@/api/contact';
 import type { FunProject } from '@/api/fun';
 import { formatPostDate, posts, type PostSummary } from '@/api/posts';
+import BotTrap from '@/components/BotTrap';
 import ProjectLinks from '@/components/ProjectLinks';
 import { useContent } from '@/hooks/useContent';
 import { MAX_BODY, usePublicChat } from '@/hooks/usePublicChat';
@@ -311,11 +312,7 @@ function ContactPanel() {
           Message
           <textarea name="message" rows={4} required className="nb-input mt-1.5 resize-y font-normal" />
         </label>
-        <input
-          type="hidden"
-          name="to_email"
-          value={import.meta.env.VITE_CONTACT_TO_EMAIL ?? bio.email}
-        />
+        <BotTrap />
         {error && (
           <p role="alert" className="text-danger">
             {error}

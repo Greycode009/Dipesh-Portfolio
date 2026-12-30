@@ -6,6 +6,11 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+export interface BannedWord {
+  id: number;
+  word: string;
+}
+
 export const chat = {
   history: () =>
     request<{ messages: ChatMessage[]; online: number }>('/api/chat'),
@@ -14,6 +19,21 @@ export const chat = {
   /** Admin only. Everyone connected sees the message disappear. */
   remove: (id: number) =>
     request<void>(`/api/chat/${id}`, { method: 'DELETE', auth: true }),
+
+  bannedWords: {
+    list: () => request<BannedWord[]>('/api/chat/banned-words', { auth: true }),
+    add: (word: string) =>
+      request<BannedWord>('/api/chat/banned-words', {
+        method: 'POST',
+        body: { word },
+        auth: true,
+      }),
+    remove: (id: number) =>
+      request<void>(`/api/chat/banned-words/${id}`, {
+        method: 'DELETE',
+        auth: true,
+      }),
+  },
 };
 
 export interface ChatStreamHandlers {

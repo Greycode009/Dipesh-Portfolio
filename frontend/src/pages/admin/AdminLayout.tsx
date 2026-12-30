@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { CloseIcon, MenuIcon } from '@/components/icons';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -27,6 +28,7 @@ const adminNav = [
   {
     heading: 'Visitors',
     items: [
+      { to: '/admin/mail', label: 'Mail' },
       { to: '/admin/guestbook', label: 'Guestbook' },
       { to: '/admin/chat', label: 'Chat' },
     ],
@@ -41,6 +43,13 @@ export default function AdminLayout() {
   const { isAuthenticated, isLoading, isUnreachable, retry, email, signOut } =
     useAuth();
   const location = useLocation();
+  /** The page list folds away on small screens. */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const page = adminNav
+    .flatMap((group) => group.items)
+    .find((item) => item.to === location.pathname.replace(/\/$/, ''));
+
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
   // The admin area must never be indexed.
   useEffect(() => {
@@ -106,36 +115,52 @@ export default function AdminLayout() {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
-        <nav
-          aria-label="Admin"
-          className="flex flex-wrap gap-2 self-start lg:sticky lg:top-6 lg:flex-col lg:gap-5"
-        >
-          {adminNav.map((group) => (
-            <div key={group.heading} className="contents lg:block">
-              <p className="mb-1.5 hidden text-xs font-medium text-muted lg:block">
-                {group.heading}
-              </p>
-              <div className="contents lg:flex lg:flex-col lg:gap-1">
-                {group.items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={'end' in item}
-                    className={({ isActive }) =>
-                      `rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                        isActive
-                          ? 'border-border bg-primary text-on-primary'
-                          : 'border-border hover:bg-primary/10 lg:border-transparent'
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
+        <div className="self-start lg:sticky lg:top-6">
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="admin-menu"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="nb-btn-plain w-full justify-between px-4 lg:hidden"
+          >
+            <span>
+              <span className="sr-only">Menu, now on </span>
+              {page?.label ?? 'Menu'}
+            </span>
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
+          <nav
+            id="admin-menu"
+            aria-label="Admin"
+            className={`${menuOpen ? 'grid' : 'hidden'} mt-2 grid-cols-2 gap-x-4 gap-y-5 rounded-lg border border-border bg-surface p-4 lg:mt-0 lg:flex lg:flex-col lg:border-0 lg:bg-transparent lg:p-0`}
+          >
+            {adminNav.map((group) => (
+              <div key={group.heading}>
+                <p className="mb-1.5 text-xs font-medium text-muted">
+                  {group.heading}
+                </p>
+                <div className="flex flex-col gap-1">
+                  {group.items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={'end' in item}
+                      className={({ isActive }) =>
+                        `rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors lg:py-1.5 ${
+                          isActive
+                            ? 'border-border bg-primary text-on-primary'
+                            : 'border-transparent hover:bg-primary/10'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </nav>
+            ))}
+          </nav>
+        </div>
 
         <main className="min-w-0">
           <Outlet />
