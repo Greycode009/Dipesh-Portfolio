@@ -9,6 +9,8 @@ import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 
 // The admin area is a separate chunk: public visitors never download it.
 const AdminApp = lazy(() => import('@/pages/admin/AdminApp'));
+// The Markdown renderer is only worth downloading to read a post.
+const BlogPost = lazy(() => import('@/pages/BlogPost'));
 // The room is an easter egg now, so it only loads for people who ask for it.
 const Room = lazy(() => import('@/game/Room'));
 
@@ -82,6 +84,23 @@ export default function App() {
             }
           />
         ))}
+
+        <Route
+          path="/blog/:slug"
+          element={
+            <PublicLayout>
+              <Suspense
+                fallback={
+                  <p className="mx-auto max-w-3xl px-5 py-20 text-muted sm:px-8">
+                    Loading the post...
+                  </p>
+                }
+              >
+                <BlogPost />
+              </Suspense>
+            </PublicLayout>
+          }
+        />
 
         {/* The host rewrites unknown paths to the shell, so catch them here
             rather than rendering an empty page. */}
