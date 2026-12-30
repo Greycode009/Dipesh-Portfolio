@@ -22,7 +22,9 @@ const escapeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 function renderPost(shell, post) {
   const summary = escapeHtml(post.summary);
   const url = escapeHtml(`${SITE_URL}/blog/${post.slug}`);
-  const image = post.coverImage && escapeHtml(post.coverImage);
+  // An uploaded cover is a path here, and crawlers need the full address.
+  const image =
+    post.coverImage && escapeHtml(new URL(post.coverImage, SITE_URL).href);
 
   const head = [
     `<title>${escapeHtml(`${post.title} | Dipesh Malla`)}</title>`,
