@@ -1,38 +1,38 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '@/hooks/useContent';
-import Logo from './Logo';
+import LocalTime from './LocalTime';
 import SocialIcons from './SocialIcons';
 
 export default function Footer() {
   const { bio } = useContent();
 
   return (
-    <footer className="border-t-[3px] border-border bg-surface">
-      <div className="mx-auto flex max-w-[92rem] flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
-        <div>
-          <Logo />
-          <p className="mt-4 max-w-xs font-medium leading-snug text-muted">
-            {bio.location} · {bio.email}
+    <footer className="border-t border-border">
+      <div className="shell grid gap-10 py-12 pb-24 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="lg:col-span-2">
+          <p>{bio.location}</p>
+          <p className="mt-1">
+            <LocalTime />
           </p>
-          <Link
-            to="/contact#guestbook-heading"
-            className="nb-pill nb-shadow nb-press mt-5 inline-flex bg-background"
-          >
-            ✎ Sign the wall
+          <p className="mt-6 text-sm text-muted">
+            © {new Date().getFullYear()} {bio.name}
+          </p>
+        </div>
+
+        <div className="flex flex-col items-start gap-2">
+          <Link to="/contact#guestbook-heading" className="link">
+            Sign the guestbook
           </Link>
-          <Link
-            to="/room"
-            className="nb-pill nb-shadow nb-press mt-5 inline-flex bg-background"
-          >
-            ↳ Walk around the studio
+          <Link to="/room" className="link">
+            Walk around the studio
           </Link>
         </div>
 
-        <div className="flex flex-col gap-4 md:items-end">
+        <div className="flex flex-col items-start gap-2">
+          <a href={`mailto:${bio.email}`} className="link">
+            {bio.email}
+          </a>
           <SocialIcons />
-          <p className="font-mono text-[0.65rem] uppercase tracking-wider text-muted">
-            © {new Date().getFullYear()} {bio.name}
-          </p>
         </div>
       </div>
     </footer>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChatIcon, CloseIcon } from './icons';
 import { MAX_BODY, usePublicChat } from '@/hooks/usePublicChat';
 
 const STORAGE_OPEN = 'chat_open';
@@ -65,18 +66,18 @@ export default function ChatWidget() {
       {isOpen && (
         <section
           aria-label="Public chat"
-          className="nb-box nb-shadow-lg flex h-[26rem] w-[min(21rem,calc(100vw-2rem))] flex-col overflow-hidden bg-surface"
+          className="nb-box flex h-[26rem] w-[min(21rem,calc(100vw-2rem))] flex-col overflow-hidden bg-surface shadow-[0_8px_24px_rgb(0_0_0/0.12)]"
         >
-          <header className="flex items-center justify-between gap-2 border-b-[3px] border-border bg-primary px-4 py-3 text-on-primary">
+          <header className="flex items-center justify-between gap-2 border-b border-border py-2 pl-4 pr-2">
             <div className="min-w-0">
-              <p className="font-display text-sm uppercase leading-none">
+              <p className="font-semibold leading-tight">
                 Public chat
               </p>
-              <p className="mt-1 flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-wider opacity-90">
+              <p className="flex items-center gap-1.5 text-sm text-muted">
                 <span
                   aria-hidden="true"
                   className={`h-2 w-2 rounded-full ${
-                    status === 'live' ? 'bg-on-primary' : 'bg-on-primary/40'
+                    status === 'live' ? 'bg-accent' : 'bg-muted'
                   }`}
                 />
                 {statusLabel}
@@ -86,9 +87,9 @@ export default function ChatWidget() {
               type="button"
               onClick={toggle}
               aria-label="Close chat"
-              className="nb-box flex h-8 w-8 shrink-0 items-center justify-center bg-surface text-content"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:text-content"
             >
-              <span aria-hidden="true">✕</span>
+              <CloseIcon />
             </button>
           </header>
 
@@ -98,7 +99,7 @@ export default function ChatWidget() {
             aria-live="polite"
           >
             {messages.length === 0 && (
-              <p className="font-mono text-[0.7rem] uppercase tracking-wider text-muted">
+              <p className="text-muted">
                 {status === 'offline'
                   ? 'Chat is offline right now.'
                   : 'No messages yet. Say hello.'}
@@ -113,8 +114,8 @@ export default function ChatWidget() {
                   className={`flex ${mine ? 'justify-end' : 'justify-start'}`}
                 >
                   <p
-                    className={`nb-box max-w-[85%] break-words px-3 py-2 text-sm font-medium ${
-                      mine ? 'bg-primary text-on-primary' : 'bg-surface'
+                    className={`max-w-[85%] break-words rounded-lg px-3 py-2 ${
+                      mine ? 'bg-primary text-on-primary' : 'border border-border bg-surface'
                     }`}
                   >
                     {message.body}
@@ -127,7 +128,7 @@ export default function ChatWidget() {
           {error && (
             <p
               role="alert"
-              className="border-t-[3px] border-border bg-primary px-4 py-2 text-xs font-bold text-on-primary"
+              className="border-t border-border px-4 py-2 text-sm text-danger"
             >
               {error}
             </p>
@@ -135,7 +136,7 @@ export default function ChatWidget() {
 
           <form
             onSubmit={send}
-            className="flex items-center gap-2 border-t-[3px] border-border bg-surface p-3"
+            className="flex items-center gap-2 border-t border-border p-3"
           >
             <input
               value={draft}
@@ -143,23 +144,23 @@ export default function ChatWidget() {
                 setDraft(event.target.value.slice(0, MAX_BODY))
               }
               placeholder={
-                status === 'offline' ? 'Chat unavailable' : 'Message…'
+                status === 'offline' ? 'Chat unavailable' : 'Message'
               }
               disabled={status === 'offline'}
               aria-label="Your message"
-              className="nb-box min-w-0 flex-1 bg-background px-3 py-2 text-sm font-medium outline-none placeholder:text-muted/70 disabled:opacity-50"
+              className="nb-input min-w-0 flex-1 disabled:opacity-50"
             />
             <button
               type="submit"
               disabled={!draft.trim() || status === 'offline'}
-              className="nb-box nb-press shrink-0 bg-primary px-3 py-2 text-sm font-extrabold uppercase text-on-primary disabled:opacity-40"
+              className="nb-btn-primary shrink-0 px-4"
             >
               Send
             </button>
           </form>
 
-          <p className="border-t-[3px] border-border bg-surface px-4 py-2 font-mono text-[0.6rem] uppercase tracking-wider text-muted">
-            Anonymous · no names, no accounts
+          <p className="px-4 pb-3 text-sm text-muted">
+            Anonymous. No names or accounts.
           </p>
         </section>
       )}
@@ -169,16 +170,12 @@ export default function ChatWidget() {
         onClick={toggle}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close public chat' : 'Open public chat'}
-        className="nb-box nb-shadow nb-press relative flex h-14 items-center gap-2 bg-primary px-5 text-on-primary"
+        className="nb-btn relative bg-content text-background shadow-[0_4px_16px_rgb(0_0_0/0.15)] hover:bg-content/90"
       >
-        <span aria-hidden="true" className="text-lg leading-none">
-          {isOpen ? '✕' : '💬'}
-        </span>
-        <span className="font-display text-sm uppercase leading-none">
-          {isOpen ? 'Close' : 'Chat'}
-        </span>
+        {isOpen ? <CloseIcon /> : <ChatIcon />}
+        {isOpen ? 'Close' : 'Chat'}
         {!isOpen && unread > 0 && (
-          <span className="nb-box absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center bg-surface px-1 font-mono text-[0.65rem] font-bold text-content">
+          <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1 text-sm font-semibold tabular-nums text-on-accent">
             {unread > 9 ? '9+' : unread}
           </span>
         )}

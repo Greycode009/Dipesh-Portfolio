@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { CloseIcon, MenuIcon } from './icons';
 import Logo from './Logo';
 import ThemeSwitcher from './ThemeSwitcher';
 
 const items = [
   { to: '/', label: 'Home', end: true },
-  { to: '/projects', label: 'Work' },
+  { to: '/projects', label: 'Projects' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -29,79 +30,74 @@ export default function Nav() {
     };
   }, [isOpen]);
 
+  const iconButton =
+    'flex h-11 w-11 items-center justify-center rounded-lg md:hidden';
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-[3px] border-border bg-background">
-        <div className="mx-auto flex max-w-[92rem] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <header className="sticky top-0 z-40 border-b border-border bg-background">
+        <div className="shell flex h-16 items-center justify-between gap-4">
           <NavLink to="/" aria-label="Home">
             <Logo />
           </NavLink>
 
-          <nav className="hidden items-center gap-2 md:flex">
-            {items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `nb-box nb-press px-4 py-2 text-sm font-extrabold uppercase tracking-wide ${
-                    isActive
-                      ? 'nb-shadow bg-primary text-on-primary'
-                      : 'nb-shadow bg-surface'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
+          <div className="-mr-3 flex items-center gap-1">
+            <nav className="hidden items-center md:flex">
+              {items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `px-3 py-2 font-medium decoration-accent decoration-2 underline-offset-8 transition-colors duration-150 ${
+                      isActive ? 'underline' : 'text-muted hover:text-content'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
             <ThemeSwitcher />
             <button
               type="button"
               onClick={() => setIsOpen(true)}
               aria-label="Open menu"
               aria-expanded={isOpen}
-              className="nb-box nb-shadow nb-press flex h-10 w-10 items-center justify-center bg-surface md:hidden"
+              className={iconButton}
             >
-              <span aria-hidden="true" className="text-lg leading-none">
-                ☰
-              </span>
+              <MenuIcon />
             </button>
           </div>
         </div>
       </header>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-background md:hidden">
-          <div className="flex items-center justify-between border-b-[3px] border-border px-5 py-4">
+        <div className="fixed inset-0 z-[60] flex flex-col bg-background md:hidden">
+          <div className="shell flex h-16 w-full items-center justify-between border-b border-border">
             <Logo />
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close menu"
-              className="nb-box nb-shadow nb-press flex h-10 w-10 items-center justify-center bg-surface text-lg"
+              className={iconButton}
             >
-              <span aria-hidden="true">✕</span>
+              <CloseIcon />
             </button>
           </div>
 
-          <nav className="flex flex-1 flex-col justify-center gap-4 p-6">
-            {items.map((item, index) => (
+          <nav className="shell flex w-full flex-col py-6">
+            {items.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `nb-box nb-shadow-lg flex items-center gap-4 px-6 py-5 font-display text-3xl uppercase ${
-                    isActive ? 'bg-primary text-on-primary' : 'bg-surface'
+                  `border-b border-border py-4 font-display text-3xl font-semibold ${
+                    isActive ? '' : 'text-muted'
                   }`
                 }
               >
-                <span className="font-mono text-xs opacity-60">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
                 {item.label}
               </NavLink>
             ))}

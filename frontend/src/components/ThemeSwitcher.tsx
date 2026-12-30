@@ -1,4 +1,5 @@
 import { useTheme } from '@/hooks/useTheme';
+import { MoonIcon, SunIcon } from './icons';
 
 export default function ThemeSwitcher() {
   const { theme, toggleTheme } = useTheme();
@@ -10,10 +11,11 @@ export default function ThemeSwitcher() {
       onClick={toggleTheme}
       role="switch"
       aria-checked={isDark}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      className="nb-box nb-shadow nb-press flex h-10 w-10 items-center justify-center bg-surface text-base"
+      aria-label="Dark theme"
+      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:text-content"
     >
-      <span aria-hidden="true">{isDark ? '☾' : '☀'}</span>
+      <SunIcon className="icon-sun" />
+      <MoonIcon className="icon-moon" />
     </button>
   );
 }
