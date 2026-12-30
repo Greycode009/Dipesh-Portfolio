@@ -1,18 +1,21 @@
 import { cms } from '@/api/cms';
 import GitHubImport from '@/components/admin/GitHubImport';
 import ResourceManager from '@/components/admin/ResourceManager';
-import type { FieldSpec } from '@/components/admin/fields';
+import { slugify, type FieldSpec } from '@/components/admin/fields';
+import { Badge } from '@/components/admin/ui';
 import type { Project } from '@/types/content';
 
 const fields: readonly FieldSpec<Project>[] = [
-  { name: 'title', label: 'Title', type: 'text' },
+  { name: 'title', label: 'Title', type: 'text', required: true },
   {
     name: 'slug',
     label: 'Slug',
     type: 'text',
-    help: 'Lowercase letters, numbers and hyphens. Used in URLs.',
+    required: true,
+    derive: (draft) => slugify(draft.title ?? ''),
+    help: 'A unique short name. Lowercase letters, numbers and hyphens. Filled in from the title.',
   },
-  { name: 'description', label: 'Description', type: 'textarea' },
+  { name: 'description', label: 'Description', type: 'textarea', required: true },
   {
     name: 'technologies',
     label: 'Technologies',
@@ -36,18 +39,18 @@ const fields: readonly FieldSpec<Project>[] = [
   {
     name: 'image',
     label: 'Screenshot URL',
-    type: 'url',
+    type: 'image',
     help: 'Leave blank if there is nothing to show — the card falls back to a code block.',
   },
-  { name: 'githubUrl', label: 'GitHub URL', type: 'url' },
+  { name: 'githubUrl', label: 'GitHub URL', type: 'url', required: true },
   {
     name: 'liveUrl',
     label: 'Live demo URL',
     type: 'url',
     help: 'Leave blank for an API, CLI or library. The Live button is then hidden.',
   },
-  { name: 'category', label: 'Category', type: 'text' },
-  { name: 'date', label: 'Date', type: 'date', help: 'YYYY-MM-DD' },
+  { name: 'category', label: 'Category', type: 'text', required: true },
+  { name: 'date', label: 'Date', type: 'date', required: true },
   {
     name: 'status',
     label: 'Status',
@@ -56,17 +59,24 @@ const fields: readonly FieldSpec<Project>[] = [
       { value: 'draft', label: 'Draft — hidden from the site' },
       { value: 'published', label: 'Published' },
     ],
-    column: true,
   },
-  { name: 'featured', label: 'Featured', type: 'boolean', column: true },
+  { name: 'featured', label: 'Featured', type: 'boolean' },
   {
     name: 'worldX',
     label: 'Room position X',
     type: 'number',
-    help: 'Where this cabinet sits in the pixel room.',
+    required: true,
+    advanced: true,
+    help: 'From the old pixel room. The town places houses by itself and does not use this.',
   },
-  { name: 'worldY', label: 'Room position Y', type: 'number' },
-  { name: 'sprite', label: 'Cabinet sprite', type: 'text' },
+  {
+    name: 'worldY',
+    label: 'Room position Y',
+    type: 'number',
+    required: true,
+    advanced: true,
+  },
+  { name: 'sprite', label: 'Cabinet sprite', type: 'text', advanced: true },
 ];
 
 const emptyDraft: Partial<Project> = {
@@ -91,11 +101,41 @@ export default function ProjectsAdmin() {
   return (
     <ResourceManager
       title="Projects"
+      noun="project"
       description="Drafts stay hidden until you publish them."
       api={cms.projects}
       fields={fields}
       emptyDraft={emptyDraft}
       label={(project) => project.title}
+      media={(project) =>
+        project.image && (
+          <img
+            src={project.image}
+            alt=""
+            loading="lazy"
+            className="h-14 w-20 shrink-0 rounded-[6px] border-2 border-border object-cover"
+          />
+        )
+      }
+      badges={(project) => (
+        <>
+          {project.status === 'draft' && <Badge strong>Draft</Badge>}
+          {project.featured && <Badge>Featured</Badge>}
+        </>
+      )}
+      quickAction={(project) =>
+        project.status === 'draft'
+          ? {
+              label: 'Publish',
+              patch: { status: 'published' as const },
+              done: `"${project.title}" is now on the site.`,
+            }
+          : {
+              label: 'Unpublish',
+              patch: { status: 'draft' as const },
+              done: `"${project.title}" is hidden from the site.`,
+            }
+      }
       toolbar={(startCreate) => <GitHubImport onDraft={startCreate} />}
     />
   );

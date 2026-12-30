@@ -4,8 +4,8 @@ import type { FieldSpec } from '@/components/admin/fields';
 import type { Social } from '@/types/content';
 
 const fields: readonly FieldSpec<Social>[] = [
-  { name: 'label', label: 'Label', type: 'text' },
-  { name: 'url', label: 'URL', type: 'url', column: true },
+  { name: 'label', label: 'Label', type: 'text', required: true },
+  { name: 'url', label: 'URL', type: 'url', required: true, column: true },
   {
     name: 'icon',
     label: 'Icon',
@@ -22,6 +22,7 @@ export default function SocialsAdmin() {
   return (
     <ResourceManager
       title="Social links"
+      noun="link"
       api={cms.socials}
       fields={fields}
       emptyDraft={{ label: '', url: '', icon: 'github' }}

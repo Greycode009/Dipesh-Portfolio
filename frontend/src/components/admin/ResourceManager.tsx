@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ApiError } from '@/api/client';
+import { confirmDiscard, useUnsavedGuard } from '@/hooks/useUnsavedGuard';
 import ResourceForm from './ResourceForm';
-import { formatFieldValue, type FieldSpec } from './fields';
+import { displayFieldValue, type FieldSpec } from './fields';
+import { Notice, PageHeader, describeError, fieldErrors } from './ui';
 
 interface ResourceApi<T> {
   list: (asAdmin?: boolean) => Promise<T[]>;
@@ -13,14 +14,19 @@ interface ResourceApi<T> {
 
 interface ResourceManagerProps<T extends { id: number }> {
   title: string;
+  /** What one entry is called, e.g. "project". */
+  noun: string;
   description?: string;
   api: ResourceApi<T>;
   fields: readonly FieldSpec<T>[];
   emptyDraft: Partial<T>;
   /** Row heading, e.g. a project's title. */
   label: (item: T) => string;
-  /** Set false for resources with no sortOrder column. */
-  reorderable?: boolean;
+  /** Picture or icon at the start of a row. */
+  media?: (item: T) => ReactNode;
+  badges?: (item: T) => ReactNode;
+  /** A one-click change offered on every row, such as publishing. */
+  quickAction?: (item: T) => { label: string; patch: Partial<T>; done: string };
   /**
    * Rendered above the list. Receives a callback that opens the create form
    * prefilled — used by the GitHub importer.
@@ -28,46 +34,43 @@ interface ResourceManagerProps<T extends { id: number }> {
   toolbar?: (startCreate: (draft: Partial<T>) => void) => ReactNode;
 }
 
-function describeError(error: unknown): string {
-  if (error instanceof ApiError) {
-    const details = Array.isArray(error.details)
-      ? ` (${error.details
-          .map((d: { path: string; message: string }) => `${d.path}: ${d.message}`)
-          .join('; ')})`
-      : '';
-    return `${error.message}${details}`;
-  }
-  return error instanceof Error ? error.message : String(error);
-}
+/** Lists shorter than this are quicker to read than to search. */
+const SEARCH_THRESHOLD = 6;
 
 export default function ResourceManager<T extends { id: number }>({
   title,
+  noun,
   description,
   api,
   fields,
   emptyDraft,
   label,
-  reorderable = true,
+  media,
+  badges,
+  quickAction,
   toolbar,
 }: ResourceManagerProps<T>) {
-  const [items, setItems] = useState<T[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [items, setItems] = useState<T[] | null>(null);
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [query, setQuery] = useState('');
 
   /** null = closed, 'new' = create form, number = editing that id. */
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [draft, setDraft] = useState<Partial<T>>(emptyDraft);
+  const [original, setOriginal] = useState<Partial<T>>(emptyDraft);
+
+  const isDirty =
+    editing !== null && JSON.stringify(draft) !== JSON.stringify(original);
+  useUnsavedGuard(isDirty);
 
   const load = useCallback(async () => {
-    setIsLoading(true);
     try {
       setItems(await api.list(true));
-      setError('');
     } catch (cause) {
       setError(describeError(cause));
-    } finally {
-      setIsLoading(false);
     }
   }, [api]);
 
@@ -75,167 +78,290 @@ export default function ResourceManager<T extends { id: number }>({
     void load();
   }, [load]);
 
-  const run = async (action: () => Promise<unknown>) => {
+  const run = async (action: () => Promise<unknown>, done: string) => {
+    if (isSaving) return false;
     setIsSaving(true);
     setError('');
+    setErrors({});
+    setNotice('');
     try {
       await action();
-      setEditing(null);
-      await load();
+      setNotice(done);
+      return true;
     } catch (cause) {
-      setError(describeError(cause));
+      const perField = fieldErrors(cause);
+      setErrors(perField);
+      // Name the fields too: the error may belong to one that is not shown.
+      setError(
+        [
+          describeError(cause),
+          ...Object.entries(perField).map(([name, text]) => `${name}: ${text}`),
+        ].join(' · '),
+      );
+      return false;
     } finally {
+      await load();
       setIsSaving(false);
     }
   };
 
-  const save = () =>
-    run(() =>
-      editing === 'new'
-        ? api.create(draft)
-        : api.update(editing as number, draft),
+  const open = (target: number | 'new', from: Partial<T>, start = from) => {
+    if (isDirty && !confirmDiscard()) return;
+    setOriginal(from);
+    setDraft(start);
+    setErrors({});
+    setError('');
+    setNotice('');
+    setEditing(target);
+  };
+
+  const close = () => {
+    if (isDirty && !confirmDiscard()) return;
+    setErrors({});
+    setError('');
+    setEditing(null);
+  };
+
+  const change = (next: Partial<T>) => {
+    if (editing === 'new') {
+      for (const { name, derive } of fields) {
+        // Still what we would have filled in, so keep it in step.
+        if (derive && (draft[name] ?? '') === derive(draft) && next[name] === draft[name]) {
+          next = { ...next, [name]: derive(next) };
+        }
+      }
+    }
+    setDraft(next);
+  };
+
+  const save = async () => {
+    // Only what the form shows: sending the whole row back would undo a
+    // reorder made while the form was open.
+    const patch = Object.fromEntries(
+      fields.map(({ name }) => [name, draft[name]]),
+    ) as Partial<T>;
+
+    const saved = await run(
+      () =>
+        editing === 'new'
+          ? api.create(draft)
+          : api.update(editing as number, patch),
+      editing === 'new' ? `Added the ${noun}.` : 'Changes saved.',
     );
+    if (saved) setEditing(null);
+  };
 
   const move = (index: number, direction: -1 | 1) => {
+    if (!items || isSaving) return;
     const next = [...items];
     const target = index + direction;
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
     setItems(next);
-    void run(() => api.reorder(next.map((item) => item.id)));
+    void run(() => api.reorder(next.map((item) => item.id)), 'Order saved.');
   };
 
   const columns = fields.filter((field) => field.column);
+  const summary = (item: T) =>
+    columns
+      .map((field) => displayFieldValue(field, item[field.name]))
+      .filter(Boolean)
+      .join(' · ');
+
+  const needle = query.trim().toLowerCase();
+  const visible = (items ?? []).filter((item) =>
+    `${label(item)} ${summary(item)}`.toLowerCase().includes(needle),
+  );
+
+  const form = (heading: string) => (
+    <ResourceForm
+      key={String(editing)}
+      title={heading}
+      fields={fields}
+      draft={draft}
+      errors={errors}
+      onChange={change}
+      onSubmit={() => void save()}
+      onCancel={close}
+      isSaving={isSaving}
+      isDirty={isDirty}
+      submitLabel={editing === 'new' ? `Add ${noun}` : 'Save changes'}
+    />
+  );
 
   return (
     <section>
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-primary">{title}</h1>
-        {description && <p className="mt-1 text-muted">{description}</p>}
-      </header>
+      <PageHeader
+        title={title}
+        action={
+          editing !== 'new' && (
+            <button
+              type="button"
+              onClick={() => open('new', emptyDraft)}
+              className="nb-btn-sm bg-primary px-4 text-on-primary hover:bg-secondary"
+            >
+              + Add {noun}
+            </button>
+          )
+        }
+      >
+        {description}
+      </PageHeader>
 
       {toolbar && (
         <div className="mb-6">
-          {toolbar((prefilled) => {
-            setDraft({ ...emptyDraft, ...prefilled });
-            setEditing('new');
-          })}
+          {toolbar((prefilled) =>
+            open('new', emptyDraft, { ...emptyDraft, ...prefilled }),
+          )}
         </div>
       )}
 
-      {error && (
-        <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-          {error}
-        </p>
-      )}
-
-      {editing === null ? (
-        <button
-          type="button"
-          onClick={() => {
-            setDraft(emptyDraft);
-            setEditing('new');
-          }}
-          className="mb-6 rounded-lg bg-primary px-5 py-2 font-medium text-on-primary transition-colors hover:bg-secondary"
-        >
-          Add new
-        </button>
-      ) : (
-        <div className="mb-6">
-          <ResourceForm
-            fields={fields}
-            draft={draft}
-            onChange={setDraft}
-            onSubmit={save}
-            onCancel={() => setEditing(null)}
-            isSaving={isSaving}
-            submitLabel={editing === 'new' ? 'Create' : 'Save changes'}
-          />
+      {/* Sticks, because the row that caused it may be far down the list. */}
+      {(error || notice) && (
+        <div className="sticky top-2 z-20 mb-4 rounded-[6px] bg-background">
+          {error ? (
+            <Notice tone="error">{error}</Notice>
+          ) : (
+            <Notice tone="success">{notice}</Notice>
+          )}
         </div>
       )}
 
-      {isLoading ? (
-        <p className="text-muted">Loading...</p>
+      {editing === 'new' && <div className="mb-6">{form(`New ${noun}`)}</div>}
+
+      {items === null ? (
+        error ? (
+          <button
+            type="button"
+            onClick={() => {
+              setError('');
+              void load();
+            }}
+            className="nb-btn-sm"
+          >
+            Try again
+          </button>
+        ) : (
+          <p className="text-muted">Loading...</p>
+        )
       ) : items.length === 0 ? (
-        <p className="text-muted">Nothing here yet.</p>
+        <p className="nb-box border-dashed p-8 text-center text-muted">
+          Nothing here yet. Add your first {noun}.
+        </p>
       ) : (
-        <ul className="space-y-3">
-          {items.map((item, index) => (
-            <li
-              key={item.id}
-              className="rounded-xl border border-border bg-surface p-4"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium">{label(item)}</p>
-                  {columns.length > 0 && (
-                    <p className="mt-1 text-sm text-muted">
-                      {columns
-                        .map(
-                          (field) =>
-                            `${field.label}: ${
-                              formatFieldValue(
-                                field.type,
-                                item[field.name],
-                              ) || '—'
-                            }`,
-                        )
-                        .join(' · ')}
-                    </p>
-                  )}
-                </div>
+        <>
+          {items.length >= SEARCH_THRESHOLD && (
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={`Search ${title.toLowerCase()}`}
+                aria-label={`Search ${title.toLowerCase()}`}
+                className="nb-input max-w-xs"
+              />
+              <span className="text-sm text-muted" role="status">
+                {needle
+                  ? `${visible.length} of ${items.length} · clear the search to reorder`
+                  : `${items.length} total`}
+              </span>
+            </div>
+          )}
 
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {reorderable && (
-                    <>
+          <ul className="space-y-3">
+            {visible.map((item) => {
+              if (editing === item.id) {
+                return <li key={item.id}>{form(`Edit ${label(item)}`)}</li>;
+              }
+
+              const index = items.indexOf(item);
+              const quick = quickAction?.(item);
+
+              return (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[6px] border-2 border-border bg-surface p-4"
+                >
+                  {media?.(item)}
+
+                  <div className="min-w-0 flex-1 basis-52">
+                    <p className="flex flex-wrap items-center gap-2 break-words font-bold">
+                      {label(item)}
+                      {badges?.(item)}
+                    </p>
+                    <p className="mt-1 break-words text-sm text-muted">
+                      {summary(item)}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {([-1, 1] as const).map((direction) => (
+                      <button
+                        key={direction}
+                        type="button"
+                        onClick={() => move(index, direction)}
+                        disabled={
+                          needle !== '' ||
+                          index + direction < 0 ||
+                          index + direction >= items.length
+                        }
+                        aria-label={`Move ${label(item)} ${direction < 0 ? 'up' : 'down'}`}
+                        className="nb-btn-sm w-9 px-0"
+                      >
+                        {direction < 0 ? '↑' : '↓'}
+                      </button>
+                    ))}
+                    {quick && (
                       <button
                         type="button"
-                        onClick={() => move(index, -1)}
-                        disabled={index === 0}
-                        aria-label={`Move ${label(item)} up`}
-                        className="rounded-md border border-border px-2 py-1 text-sm transition-colors hover:bg-primary/10 disabled:opacity-40"
+                        onClick={() =>
+                          void run(
+                            () => api.update(item.id, quick.patch),
+                            quick.done,
+                          )
+                        }
+                        aria-label={`${quick.label} ${label(item)}`}
+                        className="nb-btn-sm"
                       >
-                        ↑
+                        {quick.label}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => move(index, 1)}
-                        disabled={index === items.length - 1}
-                        aria-label={`Move ${label(item)} down`}
-                        className="rounded-md border border-border px-2 py-1 text-sm transition-colors hover:bg-primary/10 disabled:opacity-40"
-                      >
-                        ↓
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDraft(item);
-                      setEditing(item.id);
-                    }}
-                    className="rounded-md border border-border px-3 py-1 text-sm transition-colors hover:bg-primary/10"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        window.confirm(`Delete "${label(item)}"? This cannot be undone.`)
-                      ) {
-                        void run(() => api.remove(item.id));
-                      }
-                    }}
-                    className="rounded-md border border-red-500/40 px-3 py-1 text-sm text-red-400 transition-colors hover:bg-red-500/10"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => open(item.id, item)}
+                      aria-label={`Edit ${label(item)}`}
+                      className="nb-btn-sm"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Delete "${label(item)}"? This cannot be undone.`,
+                          )
+                        ) {
+                          void run(
+                            () => api.remove(item.id),
+                            `Deleted "${label(item)}".`,
+                          );
+                        }
+                      }}
+                      aria-label={`Delete ${label(item)}`}
+                      className="nb-btn-danger"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {visible.length === 0 && (
+            <p className="text-muted">Nothing matches “{query.trim()}”.</p>
+          )}
+        </>
       )}
     </section>
   );

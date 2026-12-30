@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ApiError } from '@/api/client';
 import { github } from '@/api/cms';
+import { Notice, describeError } from './ui';
 import type { Project } from '@/types/content';
 
 interface GitHubImportProps {
@@ -13,9 +13,6 @@ export default function GitHubImport({ onDraft }: GitHubImportProps) {
   const [status, setStatus] = useState<'idle' | 'fetching' | 'syncing'>('idle');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-
-  const describe = (cause: unknown) =>
-    cause instanceof ApiError ? cause.message : String(cause);
 
   const fetchRepo = async () => {
     setStatus('fetching');
@@ -31,7 +28,7 @@ export default function GitHubImport({ onDraft }: GitHubImportProps) {
       onDraft(draft);
       setRepo('');
     } catch (cause) {
-      setError(describe(cause));
+      setError(describeError(cause));
     } finally {
       setStatus('idle');
     }
@@ -52,15 +49,15 @@ export default function GitHubImport({ onDraft }: GitHubImportProps) {
               .join(', ')}`,
       );
     } catch (cause) {
-      setError(describe(cause));
+      setError(describeError(cause));
     } finally {
       setStatus('idle');
     }
   };
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <h2 className="mb-1 font-semibold">Import from GitHub</h2>
+    <div className="rounded-[6px] border-2 border-border bg-surface p-5">
+      <h2 className="mb-1 font-extrabold">Import from GitHub</h2>
       <p className="mb-4 text-sm text-muted">
         Paste a repository and the form fills itself in — title, description,
         topics, live demo, stars.
@@ -76,13 +73,13 @@ export default function GitHubImport({ onDraft }: GitHubImportProps) {
           }}
           placeholder="Greycode009/Anime-Watchlist"
           aria-label="GitHub repository"
-          className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="nb-input min-w-0 flex-1 basis-52"
         />
         <button
           type="button"
           onClick={() => void fetchRepo()}
           disabled={status !== 'idle' || !repo.trim()}
-          className="rounded-lg bg-primary px-4 py-2 font-medium text-on-primary transition-colors hover:bg-secondary disabled:opacity-60"
+          className="nb-btn-sm bg-primary px-4 text-on-primary hover:bg-secondary"
         >
           {status === 'fetching' ? 'Fetching...' : 'Fetch'}
         </button>
@@ -90,21 +87,21 @@ export default function GitHubImport({ onDraft }: GitHubImportProps) {
           type="button"
           onClick={() => void syncStats()}
           disabled={status !== 'idle'}
-          className="rounded-lg border border-border px-4 py-2 font-medium transition-colors hover:bg-primary/10 disabled:opacity-60"
+          className="nb-btn-sm"
         >
           {status === 'syncing' ? 'Syncing...' : 'Refresh all stars'}
         </button>
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-          {error}
-        </p>
+        <div className="mt-3">
+          <Notice tone="error">{error}</Notice>
+        </div>
       )}
       {notice && (
-        <p className="mt-3 rounded-lg bg-primary/10 p-3 text-sm text-primary">
-          {notice}
-        </p>
+        <div className="mt-3">
+          <Notice tone="success">{notice}</Notice>
+        </div>
       )}
     </div>
   );
