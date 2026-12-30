@@ -30,8 +30,8 @@ const PICTURES: Picture[] = [
   },
   {
     key: 'portraitUrl',
-    title: 'Game panel picture',
-    where: 'Shown when a visitor walks into the about house in the town.',
+    title: 'About page picture',
+    where: 'Beside your story on the About page.',
     aspect: 'aspect-square',
     width: 'max-w-[10rem]',
   },
