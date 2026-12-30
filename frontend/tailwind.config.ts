@@ -19,6 +19,7 @@ export default {
         secondary: themeColor('secondary'),
         content: themeColor('content'),
         muted: themeColor('muted'),
+        danger: themeColor('danger'),
         'on-primary': themeColor('on-primary'),
       },
       fontFamily: {

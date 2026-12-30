@@ -22,6 +22,7 @@
     --color-primary: 77 61 247;
     --color-secondary: 54 40 196;
     --color-on-primary: 255 255 255;
+    --color-danger: 185 28 28;
   }
 
   [data-theme='dark'] {
@@ -33,6 +34,7 @@
     --color-primary: 145 132 255;
     --color-secondary: 120 106 245;
     --color-on-primary: 17 17 17;
+    --color-danger: 248 128 128;
   }
 
   body {
@@ -133,6 +135,24 @@
 
   .nb-btn-plain {
     @apply nb-btn bg-surface text-content;
+  }
+
+  /* Compact controls for the CMS, where a row holds several at once. */
+  .nb-btn-sm {
+    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[6px]
+      border-2 border-border bg-surface px-3 py-1 text-sm font-bold
+      transition-colors hover:bg-primary/10 disabled:cursor-not-allowed
+      disabled:opacity-40;
+  }
+
+  .nb-btn-danger {
+    @apply nb-btn-sm border-danger text-danger hover:bg-danger/10;
+  }
+
+  .nb-input {
+    @apply w-full rounded-[6px] border-2 border-border bg-background px-3 py-2
+      outline-none focus:border-primary focus:ring-2 focus:ring-primary/30
+      aria-[invalid=true]:border-danger;
   }
 
   .nb-pill {
