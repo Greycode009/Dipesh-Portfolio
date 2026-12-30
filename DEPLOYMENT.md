@@ -72,7 +72,8 @@ The catch is that **a future schema change will not apply itself**. You have to
 apply it to Neon yourself before deploying the code that needs it.
 
 Prefer explicit additive SQL — see `src/db/add-hero-stat-columns.ts` for the
-shape (`npm run db:add-posts` creates the blog's table the same way): one script, `ADD COLUMN IF NOT EXISTS`, safe to re-run. `npm run db:sync`
+shape (`npm run db:add-posts` and `npm run db:add-images` create the blog's and the
+uploaded pictures' tables the same way): one script, `ADD COLUMN IF NOT EXISTS`, safe to re-run. `npm run db:sync`
 exists too, but it runs `sync({ alter: true })`, which compares every model
 against every table and will rewrite columns it decides have drifted. That is
 fine on a throwaway SQLite file and a poor idea against live content.
