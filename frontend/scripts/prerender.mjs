@@ -152,4 +152,15 @@ for (const route of routes) {
   console.log(`prerendered ${route.path} -> ${outFile.replace(root, '.')}`);
 }
 
+// Blog posts are published without a deploy, so they cannot be prerendered.
+// api/post.js fills this in for each one.
+await writeFile(
+  join(distDir, 'post-shell.html'),
+  template.replace(
+    '<div id="root"></div>',
+    () => `<div id="root"></div>${contentScript}`,
+  ),
+  'utf8',
+);
+
 await rm(ssrDir, { recursive: true, force: true });
