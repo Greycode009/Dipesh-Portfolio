@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { chat } from '@/api/chat';
 import { cms } from '@/api/cms';
+import { inbox } from '@/api/contact';
 import { Notice, PageHeader, describeError } from '@/components/admin/ui';
 
 async function loadOverview() {
-  const [projects, skills, timeline, expertise, guestbook, chatRoom] =
+  const [projects, skills, timeline, expertise, guestbook, chatRoom, mail] =
     await Promise.all([
       cms.projects.list(true),
       cms.skills.list(true),
@@ -13,13 +14,16 @@ async function loadOverview() {
       cms.expertise.list(true),
       cms.guestbook.list(true),
       chat.history(),
+      inbox.list(),
     ]);
 
   return {
     drafts: projects.filter((project) => project.status === 'draft'),
+    unread: mail.filter((message) => !message.read).length,
     pending: guestbook.filter((entry) => !entry.approved),
     tiles: [
       { label: 'Projects', value: projects.length, to: '/admin/projects' },
+      { label: 'Mail', value: mail.length, to: '/admin/mail' },
       { label: 'Skills', value: skills.length, to: '/admin/skills' },
       { label: 'Timeline', value: timeline.length, to: '/admin/timeline' },
       { label: 'Expertise', value: expertise.length, to: '/admin/expertise' },
@@ -70,12 +74,24 @@ export default function Dashboard() {
           </div>
 
           <h2 className="mb-3 text-lg font-semibold">Waiting for you</h2>
-          {overview.pending.length + overview.drafts.length === 0 ? (
+          {overview.unread + overview.pending.length + overview.drafts.length === 0 ? (
             <p className="text-muted">
-              Nothing. No unpublished projects and no messages to review.
+              Nothing. No new mail, no unpublished projects and no messages to
+              review.
             </p>
           ) : (
             <ul className="divide-y-2 divide-border rounded-lg border border-border bg-surface">
+              {overview.unread > 0 && (
+                <li className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <span>
+                    {overview.unread} unread{' '}
+                    {overview.unread === 1 ? 'message' : 'messages'} in your mail
+                  </span>
+                  <Link to="/admin/mail" className="nb-btn-sm">
+                    Open mail
+                  </Link>
+                </li>
+              )}
               {overview.pending.length > 0 && (
                 <li className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <span>
