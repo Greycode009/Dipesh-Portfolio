@@ -14,8 +14,7 @@ export interface AppRoute {
 
 /**
  * Single source of truth for routing. The prerender script walks this list to
- * emit one static HTML file per route, and Phase 3 will hang each route's
- * spawn point in the pixel room off the same entries.
+ * emit one static HTML file per route.
  */
 export const routes: AppRoute[] = [
   {

@@ -4,7 +4,7 @@
  * change of data source only, not of types.
  *
  * Fields marked "game" are unused by the classic pages — they carry the
- * placement each entity will have inside the pixel room in Phase 3.
+ * placement the old pixel room used.
  */
 
 export type SkillCategory =
@@ -27,7 +27,7 @@ export type ProjectType =
   | 'mobile'
   | 'other';
 
-/** 1 = touched it, 5 = could teach it. Becomes item rarity in the game. */
+/** 1 = touched it, 5 = could teach it. Shown only in the CMS. */
 export type Proficiency = 1 | 2 | 3 | 4 | 5;
 
 export interface WorldPlacement {
