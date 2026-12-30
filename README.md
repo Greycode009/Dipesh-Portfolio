@@ -88,6 +88,10 @@ Blog posts are the exception: they are published without a deploy, so
 each post's title, summary and cover picture for link previews. Locally Vite
 serves the page without those tags.
 
+Pictures uploaded in the admin are stored in the database, not in this
+repository. They are shrunk in the browser first, then served from
+`/images/...` by `frontend/api/image.js`, which lets Vercel's CDN keep a copy.
+
 ## Deployment
 
 Full walkthrough in [DEPLOYMENT.md](DEPLOYMENT.md). The two settings that catch
