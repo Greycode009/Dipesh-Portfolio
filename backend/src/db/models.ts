@@ -3,6 +3,7 @@
  * instance. Anything that syncs or queries must import it first.
  */
 export { Admin } from '@/features/auth/admin.model';
+export { BannedWord } from '@/features/chat/bannedWord.model';
 export { Bio } from '@/features/bio/bio.model';
 export { ChatMessage } from '@/features/chat/chatMessage.model';
 export { ContactMessage } from '@/features/messages/contactMessage.model';

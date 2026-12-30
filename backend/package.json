@@ -17,6 +17,7 @@
     "db:add-images": "tsx src/db/add-images-table.ts",
     "db:add-fun": "tsx src/db/add-fun-table.ts",
     "db:add-messages": "tsx src/db/add-messages-table.ts",
+    "db:add-banned-words": "tsx src/db/add-banned-words-table.ts",
     "db:ping": "tsx src/db/ping.ts"
   },
   "dependencies": {
