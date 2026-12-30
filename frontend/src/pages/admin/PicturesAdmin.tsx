@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ApiError } from '@/api/client';
 import { cms } from '@/api/cms';
+import {
+  Notice,
+  PageHeader,
+  SaveBar,
+  describeError,
+} from '@/components/admin/ui';
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard';
 import type { Bio } from '@/types/content';
-
-const inputClass =
-  'w-full rounded-lg border border-border bg-background px-3 py-2 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20';
 
 interface Picture {
   key: 'avatarUrl' | 'portraitUrl';
@@ -58,6 +61,13 @@ export default function PicturesAdmin() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  const isDirty =
+    bio !== null &&
+    PICTURES.some(
+      (picture) => (urls[picture.key] ?? '') !== (bio[picture.key] ?? ''),
+    );
+  useUnsavedGuard(isDirty);
+
   useEffect(() => {
     cms.bio
       .get()
@@ -71,7 +81,7 @@ export default function PicturesAdmin() {
         setStatus('idle');
       })
       .catch((cause) => {
-        setError(cause instanceof ApiError ? cause.message : String(cause));
+        setError(describeError(cause));
         setStatus('idle');
       });
   }, []);
@@ -79,17 +89,12 @@ export default function PicturesAdmin() {
   if (status === 'loading') return <p className="text-muted">Loading...</p>;
   if (!bio) {
     return (
-      <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-        {error || 'Bio could not be loaded.'}
-      </p>
+      <Notice tone="error">{error || 'Bio could not be loaded.'}</Notice>
     );
   }
 
   const anyInvalid = PICTURES.some(
     (picture) => !isHttpUrl(urls[picture.key] ?? ''),
-  );
-  const changed = PICTURES.some(
-    (picture) => (urls[picture.key] ?? '') !== (bio[picture.key] ?? ''),
   );
 
   const handleSubmit = async (event: FormEvent) => {
@@ -113,7 +118,7 @@ export default function PicturesAdmin() {
       );
       setMessage('Saved. Reload the site to see it.');
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : String(cause));
+      setError(describeError(cause));
     } finally {
       setStatus('idle');
     }
@@ -121,16 +126,13 @@ export default function PicturesAdmin() {
 
   return (
     <section>
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-primary">Pictures</h1>
-        <p className="mt-1 text-muted">
+      <PageHeader title="Pictures">
           Paste an image link and the preview updates as you type. Nothing is
           uploaded here, so the link has to point at an image that is already
           online.
-        </p>
-      </header>
+      </PageHeader>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="nb-box space-y-4 bg-surface p-5">
         {PICTURES.map((picture) => {
           const url = urls[picture.key] ?? '';
           const usable = isHttpUrl(url);
@@ -139,7 +141,7 @@ export default function PicturesAdmin() {
           return (
             <div
               key={picture.key}
-              className="rounded-xl border border-primary/20 bg-surface p-6"
+              className="rounded-[6px] border-2 border-border p-5"
             >
               <h2 className="font-semibold">{picture.title}</h2>
               <p className="mt-1 text-sm text-muted">{picture.where}</p>
@@ -166,14 +168,14 @@ export default function PicturesAdmin() {
                       }
                       className={
                         picture.aspect +
-                        ' w-full rounded-lg border border-border object-cover'
+                        ' w-full rounded-[6px] border border-border object-cover'
                       }
                     />
                   ) : (
                     <div
                       className={
                         picture.aspect +
-                        ' flex w-full items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted'
+                        ' flex w-full items-center justify-center rounded-[6px] border border-dashed border-border p-4 text-center text-xs text-muted'
                       }
                     >
                       No picture
@@ -184,7 +186,7 @@ export default function PicturesAdmin() {
                 <div className="flex-1">
                   <label
                     htmlFor={picture.key}
-                    className="mb-1.5 block text-sm font-medium"
+                    className="mb-1.5 block text-sm font-bold"
                   >
                     Image link
                   </label>
@@ -205,16 +207,16 @@ export default function PicturesAdmin() {
                       }));
                       setMessage('');
                     }}
-                    className={inputClass}
+                    className="nb-input"
                   />
 
                   {url.trim() !== '' && !usable && (
-                    <p className="mt-2 text-sm text-red-400">
+                    <p className="mt-2 text-sm text-danger">
                       That is not an http(s) link.
                     </p>
                   )}
                   {usable && state === 'broken' && (
-                    <p className="mt-2 text-sm text-red-400">
+                    <p className="mt-2 text-sm text-danger">
                       Nothing loaded from that link. It may be wrong, private,
                       or blocked from being shown on another site.
                     </p>
@@ -231,23 +233,17 @@ export default function PicturesAdmin() {
         })}
 
         {error && (
-          <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-            {error}
-          </p>
+          <Notice tone="error">{error}</Notice>
         )}
         {message && (
-          <p className="rounded-lg bg-primary/10 p-3 text-sm text-primary">
-            {message}
-          </p>
+          <Notice tone="success">{message}</Notice>
         )}
 
-        <button
-          type="submit"
-          disabled={status === 'saving' || anyInvalid || !changed}
-          className="rounded-lg bg-primary px-5 py-2 font-medium text-on-primary transition-colors hover:bg-secondary disabled:opacity-60"
-        >
-          {status === 'saving' ? 'Saving...' : 'Save pictures'}
-        </button>
+        <SaveBar
+          isSaving={status === 'saving'}
+          isDirty={isDirty && !anyInvalid}
+          submitLabel="Save pictures"
+        />
       </form>
     </section>
   );

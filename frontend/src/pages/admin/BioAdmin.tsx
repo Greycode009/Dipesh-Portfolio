@@ -1,10 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ApiError } from '@/api/client';
+import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from 'react';
 import { cms } from '@/api/cms';
+import {
+  Notice,
+  PageHeader,
+  SaveBar,
+  describeError,
+} from '@/components/admin/ui';
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard';
 import type { Bio } from '@/types/content';
-
-const inputClass =
-  'w-full rounded-lg border border-border bg-background px-3 py-2 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20';
 
 /** Bio is a singleton, so it gets a plain form rather than a resource list. */
 export default function BioAdmin() {
@@ -14,20 +17,33 @@ export default function BioAdmin() {
   const [status, setStatus] = useState<'loading' | 'idle' | 'saving'>(
     'loading',
   );
+  /** The form as last saved, to tell whether anything has changed. */
+  const [savedForm, setSavedForm] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const show = (loaded: Bio) => {
+    const story = loaded.story.join('\n\n');
+    const roles = loaded.roles.join(', ');
+    setBio(loaded);
+    setStoryText(story);
+    setRolesText(roles);
+    setSavedForm(JSON.stringify([loaded, story, roles]));
+  };
+
+  const isDirty =
+    bio !== null && JSON.stringify([bio, storyText, rolesText]) !== savedForm;
+  useUnsavedGuard(isDirty);
 
   useEffect(() => {
     cms.bio
       .get()
       .then((loaded) => {
-        setBio(loaded);
-        setStoryText(loaded.story.join('\n\n'));
-        setRolesText(loaded.roles.join(', '));
+        show(loaded);
         setStatus('idle');
       })
       .catch((cause) => {
-        setError(cause instanceof ApiError ? cause.message : String(cause));
+        setError(describeError(cause));
         setStatus('idle');
       });
   }, []);
@@ -35,9 +51,7 @@ export default function BioAdmin() {
   if (status === 'loading') return <p className="text-muted">Loading...</p>;
   if (!bio) {
     return (
-      <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-        {error || 'Bio could not be loaded.'}
-      </p>
+      <Notice tone="error">{error || 'Bio could not be loaded.'}</Notice>
     );
   }
 
@@ -62,49 +76,51 @@ export default function BioAdmin() {
           .map((paragraph) => paragraph.trim())
           .filter(Boolean),
       });
-      setBio(saved);
-      setMessage('Saved.');
+      show(saved);
+      setMessage('Changes saved.');
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : String(cause));
+      setError(describeError(cause));
     } finally {
       setStatus('idle');
     }
   };
 
-  const text = (label: string, key: keyof Bio) => (
+  const text = (
+    label: string,
+    key: keyof Bio,
+    input: InputHTMLAttributes<HTMLInputElement> = {},
+  ) => (
     <div>
-      <label htmlFor={key} className="mb-1.5 block text-sm font-medium">
+      <label htmlFor={key} className="mb-1.5 block text-sm font-bold">
         {label}
       </label>
       <input
         id={key}
         type="text"
+        {...input}
         value={String(bio[key] ?? '')}
         onChange={(event) => set(key, event.target.value as never)}
-        className={inputClass}
+        className="nb-input"
       />
     </div>
   );
 
   return (
     <section>
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-primary">Bio</h1>
-        <p className="mt-1 text-muted">
+      <PageHeader title="Bio">
           Shown on the home and about pages, and in the contact details. The
           hero and game pictures are on the Pictures page.
-        </p>
-      </header>
+      </PageHeader>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-xl border border-primary/20 bg-surface p-6"
+        className="nb-box space-y-4 bg-surface p-5"
       >
-        {text('Name', 'name')}
-        {text('Headline', 'headline')}
+        {text('Name', 'name', { required: true })}
+        {text('Headline', 'headline', { required: true })}
 
         <div>
-          <label htmlFor="roles" className="mb-1.5 block text-sm font-medium">
+          <label htmlFor="roles" className="mb-1.5 block text-sm font-bold">
             Roles
           </label>
           <input
@@ -112,7 +128,7 @@ export default function BioAdmin() {
             type="text"
             value={rolesText}
             onChange={(event) => setRolesText(event.target.value)}
-            className={inputClass}
+            className="nb-input"
           />
           <p className="mt-1 text-xs text-muted">Comma separated.</p>
         </div>
@@ -120,7 +136,7 @@ export default function BioAdmin() {
         <div>
           <label
             htmlFor="homeIntro"
-            className="mb-1.5 block text-sm font-medium"
+            className="mb-1.5 block text-sm font-bold"
           >
             Home intro
           </label>
@@ -129,24 +145,24 @@ export default function BioAdmin() {
             rows={3}
             value={bio.homeIntro ?? ''}
             onChange={(event) => set('homeIntro' as keyof Bio, event.target.value as never)}
-            className={`${inputClass} resize-y`}
+            className="nb-input resize-y"
           />
         </div>
 
-        <fieldset className="rounded-lg border border-border p-4">
-          <legend className="px-1.5 text-sm font-medium">Hero stat</legend>
+        <fieldset className="rounded-[6px] border border-border p-4">
+          <legend className="px-1.5 text-sm font-bold">Hero stat</legend>
           <p className="mb-3 text-xs text-muted">
             The third box beside your name. The other two count your published
             projects and your skills, so they keep themselves up to date.
           </p>
           <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
-            {text('Value', 'heroStatValue')}
-            {text('Label', 'heroStatLabel')}
+            {text('Value', 'heroStatValue', { required: true, maxLength: 12 })}
+            {text('Label', 'heroStatLabel', { required: true, maxLength: 60 })}
           </div>
         </fieldset>
 
         <div>
-          <label htmlFor="story" className="mb-1.5 block text-sm font-medium">
+          <label htmlFor="story" className="mb-1.5 block text-sm font-bold">
             Story
           </label>
           <textarea
@@ -154,7 +170,7 @@ export default function BioAdmin() {
             rows={8}
             value={storyText}
             onChange={(event) => setStoryText(event.target.value)}
-            className={`${inputClass} resize-y`}
+            className="nb-input resize-y"
           />
           <p className="mt-1 text-xs text-muted">
             Separate paragraphs with a blank line.
@@ -162,7 +178,7 @@ export default function BioAdmin() {
         </div>
 
         <div>
-          <label htmlFor="quote" className="mb-1.5 block text-sm font-medium">
+          <label htmlFor="quote" className="mb-1.5 block text-sm font-bold">
             Quote
           </label>
           <textarea
@@ -170,13 +186,13 @@ export default function BioAdmin() {
             rows={3}
             value={bio.quote}
             onChange={(event) => set('quote', event.target.value)}
-            className={`${inputClass} resize-y`}
+            className="nb-input resize-y"
           />
         </div>
 
         {text('Location', 'location')}
-        {text('Email', 'email')}
-        {text('Phone', 'phone')}
+        {text('Email', 'email', { type: 'email', required: true })}
+        {text('Phone', 'phone', { type: 'tel' })}
 
         <label className="flex items-center gap-2 text-sm">
           <input
@@ -189,23 +205,17 @@ export default function BioAdmin() {
         </label>
 
         {error && (
-          <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
-            {error}
-          </p>
+          <Notice tone="error">{error}</Notice>
         )}
-        {message && (
-          <p className="rounded-lg bg-primary/10 p-3 text-sm text-primary">
-            {message}
-          </p>
+        {message && !isDirty && (
+          <Notice tone="success">{message}</Notice>
         )}
 
-        <button
-          type="submit"
-          disabled={status === 'saving'}
-          className="rounded-lg bg-primary px-5 py-2 font-medium text-on-primary transition-colors hover:bg-secondary disabled:opacity-60"
-        >
-          {status === 'saving' ? 'Saving...' : 'Save changes'}
-        </button>
+        <SaveBar
+          isSaving={status === 'saving'}
+          isDirty={isDirty}
+          submitLabel="Save changes"
+        />
       </form>
     </section>
   );
