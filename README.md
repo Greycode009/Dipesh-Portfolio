@@ -34,8 +34,8 @@ and space rather than boxes and shadows. Everything is set in Anek Latin, with
 headings a little wider.
 
 Shared pieces live in the `@layer components` block of `src/styles/index.css`
-as `nb-*` classes (`nb-box`, `nb-shadow`, `nb-card`, `nb-btn`, `nb-pill`,
-`nb-press`, `nb-mark`), so the look is defined once rather than repeated as
+as `nb-*` classes (`nb-box`, `nb-card`, `nb-btn`, `nb-input`) plus `shell` and
+`link`, so the look is defined once rather than repeated as
 long class strings.
 
 A pixel town lives at `/room` as an easter egg, loaded only when asked for. A
