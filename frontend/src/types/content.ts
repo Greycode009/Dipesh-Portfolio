@@ -27,7 +27,7 @@ export type ProjectType =
   | 'mobile'
   | 'other';
 
-/** 1 = touched it, 5 = could teach it. Shown only in the CMS. */
+/** 1 = touched it, 5 = could teach it. Shown on the About page. */
 export type Proficiency = 1 | 2 | 3 | 4 | 5;
 
 export interface WorldPlacement {
