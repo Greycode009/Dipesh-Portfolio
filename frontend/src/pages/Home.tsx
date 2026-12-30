@@ -17,7 +17,7 @@ export default function Home() {
     /*
      * fromTo, not from. `from` takes the element's *current* value as its
      * destination, so if a previous run left an inline style behind — a
-     * killed timeline, a motion toggle, React's double-mount in development —
+     * killed timeline, React's double-mount in development —
      * the next run animates to that stale value and the hero stays hidden.
      * Spelling out both ends makes the result independent of what the DOM
      * happens to be holding.

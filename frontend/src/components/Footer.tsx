@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '@/hooks/useContent';
 import Logo from './Logo';
-import MotionToggle from './MotionToggle';
 import SocialIcons from './SocialIcons';
 
 export default function Footer() {
@@ -31,7 +30,6 @@ export default function Footer() {
 
         <div className="flex flex-col gap-4 md:items-end">
           <SocialIcons />
-          <MotionToggle />
           <p className="font-mono text-[0.65rem] uppercase tracking-wider text-muted">
             © {new Date().getFullYear()} {bio.name}
           </p>

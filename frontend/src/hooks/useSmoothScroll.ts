@@ -1,7 +1,6 @@
 import { useLayoutEffect } from 'react';
 import Lenis from 'lenis';
 import { ScrollTrigger, gsap } from '@/lib/animations';
-import { motionEnabled, subscribeMotion } from '@/lib/motion';
 
 let active: Lenis | null = null;
 
@@ -28,7 +27,7 @@ export function useSmoothScroll() {
     };
 
     const start = () => {
-      if (active || !motionEnabled()) return;
+      if (active) return;
 
       const lenis = new Lenis({
         duration: 1.05,
@@ -51,19 +50,14 @@ export function useSmoothScroll() {
     const onNativeScroll = () => ScrollTrigger.update();
     window.addEventListener('scroll', onNativeScroll, { passive: true });
 
-    // One ticker serves both states: the callback is a no-op while smooth
-    // scrolling is off, so toggling never adds or removes ticker callbacks.
     const raf = (time: number) => active?.raf(time * 1000);
     gsap.ticker.add(raf);
     // GSAP fakes a 33ms frame after a stall, which makes Lenis lurch.
     gsap.ticker.lagSmoothing(0);
 
-    const apply = () => (motionEnabled() ? start() : stop());
-    apply();
-    const unsubscribe = subscribeMotion(apply);
+    start();
 
     return () => {
-      unsubscribe();
       window.removeEventListener('scroll', onNativeScroll);
       gsap.ticker.remove(raf);
       gsap.ticker.lagSmoothing(500, 33); // GSAP's default

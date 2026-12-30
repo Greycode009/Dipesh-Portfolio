@@ -21,11 +21,8 @@ Personal portfolio, being rebuilt as a pixel-game world backed by a CMS.
       types/      Shapes shared with the API
 
 Motion is GSAP with ScrollTrigger (`src/lib/animations.ts`) plus Lenis for
-interpolated scrolling. It runs by default for everyone, including visitors
-whose system asks for reduced motion — a deliberate choice, paired with the
-thing that makes it defensible: a Motion toggle in the footer of every page,
-remembered across visits. Turning it off reverts every animation immediately
-and hands scrolling back to the browser.
+interpolated scrolling. It always runs, including for visitors whose device
+asks for reduced motion, and there is no control to turn it off.
 
 Animations do not initialise while the page is hidden. Applying their start
 states in a background tab would hide the content and then freeze, because

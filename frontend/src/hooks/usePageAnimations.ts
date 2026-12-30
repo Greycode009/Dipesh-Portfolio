@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ScrollTrigger, gsap, revealOnScroll } from '@/lib/animations';
-import { motionEnabled, subscribeMotion } from '@/lib/motion';
 
 /**
  * Wires a page up to GSAP. Returns a ref to put on the page's outermost
@@ -8,8 +7,7 @@ import { motionEnabled, subscribeMotion } from '@/lib/motion';
  *
  * `setup` adds animations beyond the shared [data-reveal] pass. Everything
  * runs inside a gsap.context, so reverting it restores the inline styles GSAP
- * wrote — which is what lets the motion toggle take effect immediately rather
- * than on the next reload.
+ * wrote, leaving nothing behind for the next page to inherit.
  */
 export function usePageAnimations(
   setup?: (scope: HTMLElement) => void | (() => void),
@@ -33,7 +31,7 @@ export function usePageAnimations(
     };
 
     const start = () => {
-      if (context || !motionEnabled()) return;
+      if (context) return;
       // Setting up while the page is hidden would apply the opacity:0 start
       // states and then freeze, because requestAnimationFrame is throttled in
       // a background tab. The content would stay invisible until the tab is
@@ -48,9 +46,7 @@ export function usePageAnimations(
       }, scope);
     };
 
-    const apply = () => (motionEnabled() ? start() : stop());
-
-    apply();
+    start();
 
     // Images and webfonts move elements after first layout, which would leave
     // every trigger measuring stale coordinates.
@@ -59,12 +55,10 @@ export function usePageAnimations(
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
     void fonts?.ready.then(refresh);
 
-    const unsubscribe = subscribeMotion(apply);
-    document.addEventListener('visibilitychange', apply);
+    document.addEventListener('visibilitychange', start);
 
     return () => {
-      unsubscribe();
-      document.removeEventListener('visibilitychange', apply);
+      document.removeEventListener('visibilitychange', start);
       window.removeEventListener('load', refresh);
       stop();
     };
