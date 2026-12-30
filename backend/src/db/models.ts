@@ -7,6 +7,7 @@ export { Bio } from '@/features/bio/bio.model';
 export { ChatMessage } from '@/features/chat/chatMessage.model';
 export { Expertise } from '@/features/expertise/expertise.model';
 export { GuestbookEntry } from '@/features/guestbook/guestbookEntry.model';
+export { Image } from '@/features/images/image.model';
 export { Post } from '@/features/posts/post.model';
 export { Project } from '@/features/projects/project.model';
 export { Skill } from '@/features/skills/skill.model';
