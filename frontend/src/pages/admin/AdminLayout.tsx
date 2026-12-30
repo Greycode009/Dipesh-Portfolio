@@ -1,21 +1,43 @@
 import { useEffect } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { useAuth } from '@/hooks/useAuth';
 
 const adminNav = [
-  { to: '/admin', label: 'Overview', end: true },
-  { to: '/admin/projects', label: 'Projects' },
-  { to: '/admin/skills', label: 'Skills' },
-  { to: '/admin/timeline', label: 'Timeline' },
-  { to: '/admin/expertise', label: 'Expertise' },
-  { to: '/admin/socials', label: 'Socials' },
-  { to: '/admin/bio', label: 'Bio' },
-  { to: '/admin/pictures', label: 'Pictures' },
-  { to: '/admin/guestbook', label: 'Guestbook' },
+  {
+    heading: 'Content',
+    items: [
+      { to: '/admin', label: 'Overview', end: true },
+      { to: '/admin/projects', label: 'Projects' },
+      { to: '/admin/skills', label: 'Skills' },
+      { to: '/admin/timeline', label: 'Timeline' },
+      { to: '/admin/expertise', label: 'Expertise' },
+    ],
+  },
+  {
+    heading: 'About you',
+    items: [
+      { to: '/admin/bio', label: 'Bio' },
+      { to: '/admin/pictures', label: 'Pictures' },
+      { to: '/admin/socials', label: 'Socials' },
+    ],
+  },
+  {
+    heading: 'Visitors',
+    items: [
+      { to: '/admin/guestbook', label: 'Guestbook' },
+      { to: '/admin/chat', label: 'Chat' },
+    ],
+  },
+  {
+    heading: 'Settings',
+    items: [{ to: '/admin/account', label: 'Password' }],
+  },
 ];
 
 export default function AdminLayout() {
-  const { isAuthenticated, isLoading, email, signOut } = useAuth();
+  const { isAuthenticated, isLoading, isUnreachable, retry, email, signOut } =
+    useAuth();
   const location = useLocation();
 
   // The admin area must never be indexed.
@@ -30,7 +52,28 @@ export default function AdminLayout() {
   }, []);
 
   if (isLoading) {
-    return <p className="p-8 text-muted">Checking your session...</p>;
+    return (
+      <p className="p-8 text-muted" role="status">
+        Checking your session... The server can take up to a minute to wake up.
+      </p>
+    );
+  }
+
+  if (isUnreachable) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20">
+        <div className="nb-card p-6" role="alert">
+          <h1 className="text-xl font-extrabold">Could not reach the server</h1>
+          <p className="mb-5 mt-2 text-muted">
+            You are still signed in. It may be starting up, so give it a moment
+            and try again.
+          </p>
+          <button type="button" onClick={retry} className="nb-btn-sm">
+            Try again
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
@@ -38,43 +81,64 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <p className="text-sm uppercase tracking-wider text-muted">
-            Portfolio CMS
-          </p>
-          <p className="font-medium">{email}</p>
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-[3px] border-border pb-5">
+        <div className="min-w-0">
+          <p className="font-display text-lg uppercase">Portfolio CMS</p>
+          <p className="truncate text-sm text-muted">{email}</p>
         </div>
-        <button
-          type="button"
-          onClick={signOut}
-          className="rounded-lg border border-border px-4 py-2 text-sm transition-colors hover:bg-primary/10"
-        >
-          Sign out
-        </button>
+        <div className="flex items-center gap-3">
+          <a href="/" target="_blank" rel="noreferrer" className="nb-btn-sm">
+            View site
+          </a>
+          <button
+            type="button"
+            data-leaves-page
+            onClick={signOut}
+            className="nb-btn-sm"
+          >
+            Sign out
+          </button>
+          <ThemeSwitcher />
+        </div>
       </header>
 
-      <nav className="mb-10 flex flex-wrap gap-2">
-        {adminNav.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              `rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-primary text-on-primary'
-                  : 'bg-surface text-content hover:bg-primary/10 hover:text-primary'
-              }`
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
+      <div className="grid gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
+        <nav
+          aria-label="Admin"
+          className="flex flex-wrap gap-2 self-start lg:sticky lg:top-6 lg:flex-col lg:gap-5"
+        >
+          {adminNav.map((group) => (
+            <div key={group.heading} className="contents lg:block">
+              <p className="mb-1.5 hidden text-xs font-bold text-muted lg:block">
+                {group.heading}
+              </p>
+              <div className="contents lg:flex lg:flex-col lg:gap-1">
+                {group.items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={'end' in item}
+                    className={({ isActive }) =>
+                      `rounded-[6px] border-2 px-3 py-1.5 text-sm font-bold transition-colors ${
+                        isActive
+                          ? 'border-border bg-primary text-on-primary'
+                          : 'border-border hover:bg-primary/10 lg:border-transparent'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
 
-      <Outlet />
+        <main className="min-w-0">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
