@@ -11,6 +11,9 @@ export const chat = {
     request<{ messages: ChatMessage[]; online: number }>('/api/chat'),
   send: (body: string) =>
     request<ChatMessage>('/api/chat', { method: 'POST', body: { body } }),
+  /** Admin only. Everyone connected sees the message disappear. */
+  remove: (id: number) =>
+    request<void>(`/api/chat/${id}`, { method: 'DELETE', auth: true }),
 };
 
 export interface ChatStreamHandlers {

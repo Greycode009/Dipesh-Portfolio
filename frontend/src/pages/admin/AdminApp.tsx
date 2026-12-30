@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
 import AdminLayout from './AdminLayout';
 import BioAdmin from './BioAdmin';
+import ChatAdmin from './ChatAdmin';
 import Dashboard from './Dashboard';
 import ExpertiseAdmin from './ExpertiseAdmin';
 import GuestbookAdmin from './GuestbookAdmin';
@@ -31,6 +32,7 @@ export default function AdminApp() {
           <Route path="bio" element={<BioAdmin />} />
           <Route path="pictures" element={<PicturesAdmin />} />
           <Route path="guestbook" element={<GuestbookAdmin />} />
+          <Route path="chat" element={<ChatAdmin />} />
         </Route>
       </Routes>
     </AuthProvider>
