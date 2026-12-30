@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { funProjects } from '@/api/fun';
 import { useContent } from '@/hooks/useContent';
 import { useTheme } from '@/hooks/useTheme';
 import type { RideGame } from './game';
 import { createRide } from './game';
-import StopPanel from './panels';
+import StopPanel, { type FunProjects } from './panels';
 import { planTown, type Stop } from './stops';
 import Thumbstick from './Thumbstick';
 
@@ -28,6 +29,20 @@ export default function Ride() {
   const [listOpen, setListOpen] = useState(false);
   const [moved, setMoved] = useState(false);
   const [sound, setSound] = useState(false);
+
+  const [fun, setFun] = useState<FunProjects>(null);
+  const funRef = useRef(fun);
+  funRef.current = fun;
+  useEffect(() => {
+    let cancelled = false;
+    funProjects
+      .list()
+      .then((items) => !cancelled && setFun(items))
+      .catch(() => !cancelled && setFun('failed'));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Rebuild the street only when what is on it changes.
   const key = JSON.stringify([
@@ -62,6 +77,7 @@ export default function Ride() {
         return;
       }
       gameRef.current = game;
+      if (Array.isArray(funRef.current)) game.setStalls(funRef.current);
       if (import.meta.env.DEV) {
         (window as unknown as { __ride?: RideGame }).__ride = game;
       }
@@ -77,6 +93,11 @@ export default function Ride() {
   useEffect(() => {
     gameRef.current?.setViewing(open);
   }, [open, state]);
+
+  // They usually arrive after the street is built.
+  useEffect(() => {
+    if (Array.isArray(fun)) gameRef.current?.setStalls(fun);
+  }, [fun]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -227,7 +248,7 @@ export default function Ride() {
         </>
       )}
 
-      {open && <StopPanel key={open.id} stop={open} onClose={close} />}
+      {open && <StopPanel key={open.id} stop={open} fun={fun} onClose={close} />}
     </main>
   );
 }
