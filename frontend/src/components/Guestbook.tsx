@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '@/api/client';
 import { cms, type GuestbookEntry } from '@/api/cms';
+import SplitWords from './SplitWords';
 
 const POLL_MS = 20_000;
 const MAX_MESSAGE = 280;
@@ -86,39 +87,32 @@ export default function Guestbook() {
   };
 
   const remaining = MAX_MESSAGE - message.length;
-  const inputClass =
-    'nb-box w-full bg-background px-4 py-3 font-medium outline-none placeholder:text-muted/70 focus:bg-surface';
-
   return (
     <section aria-labelledby="guestbook-heading">
-      <p className="eyebrow" data-reveal>
-        02 — The wall
-      </p>
       <h2
         id="guestbook-heading"
-        className="mt-4 font-display text-[clamp(1.75rem,5vw,3rem)] uppercase leading-[0.95]"
-        data-reveal
+        className="scroll-mt-24 font-display text-3xl leading-tight md:text-4xl"
       >
-        Leave a <span className="nb-mark">message</span>
+        <SplitWords text="Guestbook" />
       </h2>
-      <p className="mt-4 max-w-xl font-medium leading-snug text-muted" data-reveal>
-        Public — anyone visiting this page can read what you write.
+      <p className="mt-2 max-w-xl text-muted" data-reveal>
+        Leave a message. Anyone visiting this page can read it.
       </p>
 
       {state === 'offline' ? (
         <div className="nb-card mt-8 p-6" data-reveal>
-          <p className="font-display text-lg uppercase">The wall is offline</p>
-          <p className="mt-2 font-medium leading-snug text-muted">
-            Messages are served by the CMS API, which is not reachable right
-            now. Everything else on this page works.
+          <p className="text-lg font-semibold">The guestbook is offline</p>
+          <p className="mt-1 text-muted">
+            Messages cannot be loaded right now. Everything else on this page
+            works.
           </p>
         </div>
       ) : (
         <>
-          <form onSubmit={handleSubmit} className="nb-card mt-8 p-6" data-reveal>
+          <form onSubmit={handleSubmit} className="mt-8" data-reveal>
             <div className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
               <div>
-                <label htmlFor="gb-name" className="eyebrow mb-2 block">
+                <label htmlFor="gb-name" className="mb-1.5 block font-medium">
                   Name
                 </label>
                 <input
@@ -127,13 +121,13 @@ export default function Guestbook() {
                   onChange={(event) => setName(event.target.value)}
                   maxLength={40}
                   required
-                  placeholder="Who are you?"
-                  className={inputClass}
+                  placeholder="Your name"
+                  className="nb-input"
                 />
               </div>
 
               <div>
-                <label htmlFor="gb-message" className="eyebrow mb-2 block">
+                <label htmlFor="gb-message" className="mb-1.5 block font-medium">
                   Message
                 </label>
                 <input
@@ -143,64 +137,64 @@ export default function Guestbook() {
                     setMessage(event.target.value.slice(0, MAX_MESSAGE))
                   }
                   required
-                  placeholder="Say hello…"
-                  className={inputClass}
+                  placeholder="Say hello"
+                  className="nb-input"
                 />
               </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-              <span className="font-mono text-[0.65rem] uppercase tracking-wider text-muted">
-                {remaining} characters left · no links
+              <span className="text-sm tabular-nums text-muted">
+                {remaining} characters left, no links
               </span>
               <button
                 type="submit"
                 disabled={status === 'sending' || !name.trim() || !message.trim()}
-                className="nb-btn-primary disabled:opacity-50"
+                className="nb-btn-primary"
               >
-                {status === 'sending' ? 'Posting…' : 'Post it'}
+                {status === 'sending' ? 'Posting…' : 'Post message'}
               </button>
             </div>
 
             {error && (
               <p
                 role="alert"
-                className="nb-box mt-4 bg-primary px-4 py-3 text-sm font-bold text-on-primary"
+                className="mt-4 rounded-lg border border-danger px-4 py-3 text-danger"
               >
                 {error}
               </p>
             )}
             {notice && (
-              <p className="nb-box mt-4 bg-background px-4 py-3 text-sm font-semibold">
+              <p className="nb-card mt-4 px-4 py-3">
                 {notice}
               </p>
             )}
           </form>
 
-          <ul ref={listRef} className="mt-6 grid gap-4 sm:grid-cols-2" aria-live="polite">
+          <ul ref={listRef} className="mt-10 grid gap-x-10 sm:grid-cols-2" aria-live="polite">
             {state === 'loading' && (
-              <li className="font-mono text-xs uppercase tracking-wider text-muted">
-                Loading the wall…
+              <li className="text-muted">
+                Loading messages…
               </li>
             )}
 
             {state === 'ready' && entries.length === 0 && (
-              <li className="nb-card p-5 font-medium text-muted">
+              <li className="text-muted">
                 Nobody has written anything yet. Be the first.
               </li>
             )}
 
             {entries.map((entry) => (
-              <li key={entry.id} className="nb-card p-5">
+              <li key={entry.id} className="border-t border-border py-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-display text-base uppercase leading-tight">
+                  <p className="font-semibold">
                     {entry.name}
                   </p>
-                  <span className="shrink-0 font-mono text-[0.65rem] uppercase tracking-wider text-muted">
+                  <span className="shrink-0 text-sm text-muted">
                     {timeAgo(entry.createdAt)}
                   </span>
                 </div>
-                <p className="mt-2 break-words font-medium leading-snug">
+                <p className="mt-1 break-words">
                   {entry.message}
                 </p>
               </li>
