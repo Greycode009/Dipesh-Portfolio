@@ -1,5 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
-import { ScrollTrigger, gsap, revealOnScroll } from '@/lib/animations';
+import {
+  ScrollTrigger,
+  gsap,
+  revealOnScroll,
+  scrollEffects,
+} from '@/lib/animations';
 
 /**
  * Wires a page up to GSAP. Returns a ref to put on the page's outermost
@@ -39,6 +44,7 @@ export function usePageAnimations(
       if (document.visibilityState !== 'visible') return;
       context = gsap.context(() => {
         const stopReveals = revealOnScroll(scope);
+        scrollEffects(scope);
         const stopSetup = setupRef.current?.(scope);
         disposers = [stopReveals, stopSetup].filter(
           (value): value is () => void => typeof value === 'function',

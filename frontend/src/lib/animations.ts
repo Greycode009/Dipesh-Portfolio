@@ -11,7 +11,7 @@ function animateIn(targets: HTMLElement[], stagger: number) {
   gsap.to(targets, {
     opacity: 1,
     y: 0,
-    duration: 0.7,
+    duration: 0.5,
     ease: 'power3.out',
     stagger,
     overwrite: 'auto',
@@ -32,7 +32,7 @@ export function revealOnScroll(scope: HTMLElement) {
   const targets = gsap.utils.toArray<HTMLElement>('[data-reveal]', scope);
   if (targets.length === 0) return;
 
-  gsap.set(targets, { opacity: 0, y: 28 });
+  gsap.set(targets, { opacity: 0, y: 12 });
 
   /** Takes ownership of elements not yet revealed, so nothing animates twice. */
   const claim = (elements: HTMLElement[]) =>
@@ -68,6 +68,114 @@ export function revealOnScroll(scope: HTMLElement) {
     // Switching motion off mid-visit must not leave anything at opacity 0.
     gsap.set(targets, { clearProps: 'opacity,transform' });
   };
+}
+
+/**
+ * The scroll-driven effects, each switched on by a data attribute:
+ *
+ *   data-split   words rise out of a mask
+ *   data-rule    a hairline draws itself from the left
+ *   data-media   a picture opens up, then settles as it reaches mid-screen
+ *   data-read    a passage lights up word by word at reading pace
+ *   data-band    a full-width section grows out of an inset card
+ *
+ * Only transform, opacity and clip-path are animated, so nothing here makes
+ * the browser lay the page out again. Call inside a gsap.context: reverting
+ * it is what cleans all of this up.
+ */
+export function scrollEffects(scope: HTMLElement) {
+  const each = (selector: string, run: (element: HTMLElement) => void) =>
+    gsap.utils.toArray<HTMLElement>(selector, scope).forEach(run);
+
+  each('[data-split]', (element) => {
+    gsap.fromTo(
+      element.querySelectorAll('[data-word]'),
+      { yPercent: 120 },
+      {
+        yPercent: 0,
+        duration: 0.9,
+        ease: 'expo.out',
+        stagger: 0.06,
+        scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+      },
+    );
+  });
+
+  each('[data-rule]', (element) => {
+    gsap.fromTo(
+      element,
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        transformOrigin: 'left center',
+        duration: 1.1,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: element, start: 'top 92%', once: true },
+      },
+    );
+  });
+
+  each('[data-media]', (element) => {
+    gsap.fromTo(
+      element,
+      { clipPath: 'inset(0% 0% 100% 0% round 12px)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0% round 12px)',
+        duration: 1.1,
+        ease: 'expo.inOut',
+        scrollTrigger: { trigger: element, start: 'top 85%', once: true },
+      },
+    );
+    gsap.fromTo(
+      element.querySelector('img'),
+      { scale: 1.2 },
+      {
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: element,
+          start: 'top bottom',
+          end: 'center center',
+          scrub: 0.6,
+        },
+      },
+    );
+  });
+
+  each('[data-read]', (element) => {
+    gsap.fromTo(
+      element.querySelectorAll('[data-read-word]'),
+      { opacity: 0.2 },
+      {
+        opacity: 1,
+        ease: 'none',
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: element,
+          start: 'top 85%',
+          end: 'bottom 60%',
+          scrub: 0.4,
+        },
+      },
+    );
+  });
+
+  each('[data-band]', (element) => {
+    gsap.fromTo(
+      element,
+      { clipPath: 'inset(8% 7% 8% 7% round 32px)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0% round 0px)',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: element,
+          start: 'top 95%',
+          end: 'top 35%',
+          scrub: 0.5,
+        },
+      },
+    );
+  });
 }
 
 /**
