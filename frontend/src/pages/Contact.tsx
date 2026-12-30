@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { sendContactMessage } from '@/api/contact';
+import BotTrap from '@/components/BotTrap';
 import Guestbook from '@/components/Guestbook';
 import LocalTime from '@/components/LocalTime';
 import SplitWords from '@/components/SplitWords';
@@ -137,11 +138,7 @@ export default function Contact() {
               />
             </div>
 
-            <input
-              type="hidden"
-              name="to_email"
-              value={import.meta.env.VITE_CONTACT_TO_EMAIL ?? bio.email}
-            />
+            <BotTrap />
 
             {status === 'error' && (
               <p
