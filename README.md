@@ -10,7 +10,7 @@ My portfolio site, with a blog and an admin to manage everything on it.
 - A blog with share buttons
 - A guestbook and public chat
 - An admin at `/admin` for editing content and uploading pictures
-- A small pixel town to walk around at `/room`
+- A 3D rickshaw ride through Nepalgunj at `/room`, where each project is a shop
 
 ## Built with
 

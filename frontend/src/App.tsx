@@ -11,8 +11,8 @@ import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 const AdminApp = lazy(() => import('@/pages/admin/AdminApp'));
 // The Markdown renderer is only worth downloading to read a post.
 const BlogPost = lazy(() => import('@/pages/BlogPost'));
-// The room is an easter egg now, so it only loads for people who ask for it.
-const Room = lazy(() => import('@/game/Room'));
+// The rickshaw ride brings a 3D engine, so it only loads for people who ask.
+const Ride = lazy(() => import('@/ride/Ride'));
 
 /**
  * Keeps <title> and the meta description in step during client-side
@@ -63,12 +63,12 @@ export default function App() {
           element={
             <Suspense
               fallback={
-                <p className="p-8 font-mono text-xs uppercase tracking-[0.2em]">
-                  Loading the studio…
+                <p className="p-8 text-muted">
+                  Starting the rickshaw…
                 </p>
               }
             >
-              <Room />
+              <Ride />
             </Suspense>
           }
         />
