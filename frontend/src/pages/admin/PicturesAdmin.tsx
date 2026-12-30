@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { cms } from '@/api/cms';
+import { isImageUrl } from '@/api/images';
+import UploadButton from '@/components/admin/UploadButton';
 import {
   Notice,
   PageHeader,
@@ -36,15 +38,6 @@ const PICTURES: Picture[] = [
 ];
 
 type LoadState = 'loading' | 'ok' | 'broken';
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const { protocol } = new URL(value);
-    return protocol === 'http:' || protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The pictures used to be two bare URL fields in the middle of the bio form,
@@ -94,8 +87,14 @@ export default function PicturesAdmin() {
   }
 
   const anyInvalid = PICTURES.some(
-    (picture) => !isHttpUrl(urls[picture.key] ?? ''),
+    (picture) => !isImageUrl(urls[picture.key] ?? ''),
   );
+
+  const setPicture = (key: Picture['key'], url: string) => {
+    setUrls((prev) => ({ ...prev, [key]: url }));
+    setLoadState((prev) => ({ ...prev, [key]: 'loading' }));
+    setMessage('');
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -127,15 +126,13 @@ export default function PicturesAdmin() {
   return (
     <section>
       <PageHeader title="Pictures">
-          Paste an image link and the preview updates as you type. Nothing is
-          uploaded here, so the link has to point at an image that is already
-          online.
+          Upload a picture or paste a link to one, then save.
       </PageHeader>
 
       <form onSubmit={handleSubmit} className="nb-box space-y-4 bg-surface p-5">
         {PICTURES.map((picture) => {
           const url = urls[picture.key] ?? '';
-          const usable = isHttpUrl(url);
+          const usable = isImageUrl(url);
           const state = loadState[picture.key];
 
           return (
@@ -188,31 +185,29 @@ export default function PicturesAdmin() {
                     htmlFor={picture.key}
                     className="mb-1.5 block text-sm font-bold"
                   >
-                    Image link
+                    Picture
                   </label>
+                  <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                   <input
                     id={picture.key}
-                    type="url"
+                    type="text"
                     inputMode="url"
                     value={url}
                     placeholder="https://..."
-                    onChange={(event) => {
-                      setUrls((prev) => ({
-                        ...prev,
-                        [picture.key]: event.target.value,
-                      }));
-                      setLoadState((prev) => ({
-                        ...prev,
-                        [picture.key]: 'loading',
-                      }));
-                      setMessage('');
-                    }}
+                    onChange={(event) =>
+                      setPicture(picture.key, event.target.value)
+                    }
                     className="nb-input"
                   />
+                  <UploadButton
+                    describedAs={`Upload ${picture.title.toLowerCase()}`}
+                    onUploaded={(uploaded) => setPicture(picture.key, uploaded)}
+                  />
+                  </div>
 
                   {url.trim() !== '' && !usable && (
                     <p className="mt-2 text-sm text-danger">
-                      That is not an http(s) link.
+                      Upload a picture or paste a link starting with https://
                     </p>
                   )}
                   {usable && state === 'broken' && (
