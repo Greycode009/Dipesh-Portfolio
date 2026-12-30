@@ -65,7 +65,7 @@ function PostView({ slug }: { slug: string }) {
       >
         All posts
       </Link>
-      <h1 className="mt-6 font-display text-4xl leading-tight md:text-5xl">
+      <h1 className="mt-6 break-words font-display text-4xl leading-tight md:text-5xl">
         {post.title}
       </h1>
       <p className="mt-4 text-muted">

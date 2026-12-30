@@ -56,8 +56,10 @@ function PostList({ items }: { items: PostSummary[] }) {
           <p className="text-muted md:col-span-3">
             <time dateTime={post.date}>{formatPostDate(post.date)}</time>
           </p>
-          <div className={post.coverImage ? 'md:col-span-6' : 'md:col-span-9'}>
-            <h2 className="text-2xl font-semibold leading-tight">
+          <div
+            className={`min-w-0 ${post.coverImage ? 'md:col-span-6' : 'md:col-span-9'}`}
+          >
+            <h2 className="break-words text-2xl font-semibold leading-tight">
               <Link
                 to={`/blog/${post.slug}`}
                 className="decoration-primary decoration-2 underline-offset-4 hover:underline"
