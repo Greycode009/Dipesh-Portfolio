@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
+import LocalTime from '@/components/LocalTime';
+import ProjectLinks from '@/components/ProjectLinks';
+import SplitWords from '@/components/SplitWords';
 import { useContent } from '@/hooks/useContent';
 import { gsap, infiniteMarquee } from '@/lib/animations';
 import { usePageAnimations } from '@/hooks/usePageAnimations';
-
-const shell = 'mx-auto max-w-[92rem] px-5 sm:px-8';
 
 export default function Home() {
   const { bio, expertise, projects, skills } = useContent();
@@ -35,19 +36,43 @@ export default function Home() {
     if (items.length) {
       timeline.fromTo(
         items,
-        { opacity: 0, y: 24 },
+        { opacity: 0, y: 12 },
         { opacity: 1, y: 0, duration: 0.6, stagger: 0.07 },
         '-=0.5',
       );
     }
     if (portrait) {
-      // rotate ends at 2deg to match the `rotate-2` class: GSAP replaces the
-      // whole transform, so Tailwind's rotation has to be restated here.
       timeline.fromTo(
         portrait,
-        { opacity: 0, scale: 0.94, rotate: -4 },
-        { opacity: 1, scale: 1, rotate: 2, duration: 0.7 },
-        '-=0.6',
+        { clipPath: 'inset(100% 0% 0% 0% round 16px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 16px)',
+          duration: 1.2,
+          ease: 'expo.inOut',
+        },
+        0.1,
+      );
+    }
+
+    // Leaving the hero: the name slides apart and the photo eases closer.
+    const leaving = {
+      trigger: root.querySelector('[data-hero]'),
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.6,
+    };
+    root.querySelectorAll('[data-hero-row]').forEach((row, index) => {
+      gsap.to(row, {
+        xPercent: 6 + index * 14,
+        ease: 'none',
+        scrollTrigger: { ...leaving },
+      });
+    });
+    if (portrait) {
+      gsap.fromTo(
+        portrait.querySelector('img'),
+        { scale: 1 },
+        { scale: 1.15, ease: 'none', scrollTrigger: { ...leaving } },
       );
     }
 
@@ -69,9 +94,8 @@ export default function Home() {
     .slice(0, 3);
 
   const ticker = skills.map((skill) => skill.name);
-  const nameParts = bio.name.split(' ');
-  const firstName = nameParts[0];
-  const lastName = nameParts.slice(1).join(' ');
+  const pictured = featured.filter((project) => project.image);
+  const unpictured = featured.filter((project) => !project.image);
 
   const stats = [
     { value: String(projects.length), label: 'Projects shipped' },
@@ -81,191 +105,182 @@ export default function Home() {
 
   return (
     <div ref={scope}>
-      {/* ------------------------------------------------------------ hero */}
-      <section className={`${shell} grid gap-10 py-12 md:grid-cols-12 md:py-20`}>
+      <section
+        data-hero
+        className="shell grid gap-10 overflow-x-clip py-10 md:grid-cols-12 md:items-center md:gap-12 md:py-16"
+      >
         <div className="md:col-span-7">
-          <p className="nb-pill nb-shadow" data-hero-item>
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
-            {bio.headline} · {bio.location}
-          </p>
-
-          <h1 className="mt-6 font-display text-[clamp(2.75rem,9vw,5.5rem)] uppercase leading-[0.92]">
-            <span className="block overflow-hidden pb-[0.05em]">
-              <span className="block" data-hero-line>
-                {firstName}
+          <h1 className="font-display text-[clamp(3rem,8.5vw,6.75rem)] leading-[0.95] tracking-[-0.03em]">
+            {bio.name.split(' ').map((part) => (
+              <span
+                key={part}
+                className="block overflow-hidden pb-[0.12em]"
+                data-hero-row
+              >
+                <span className="block" data-hero-line>
+                  {part}
+                </span>
               </span>
-            </span>
-            <span className="block overflow-hidden pb-[0.05em]">
-              <span className="block" data-hero-line>
-                <span className="nb-mark">{lastName}</span>
-              </span>
-            </span>
+            ))}
           </h1>
 
-          <p
-            className="mt-7 max-w-xl text-lg font-medium leading-snug text-muted"
-            data-hero-item
-          >
+          <p className="mt-6 text-xl font-medium" data-hero-item>
+            {bio.headline} in {bio.location}
+          </p>
+          <p className="mt-2 max-w-xl text-lg text-muted" data-hero-item>
             {bio.homeIntro}
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-4" data-hero-item>
+          <div className="mt-8 flex flex-wrap gap-3" data-hero-item>
             <Link to="/projects" className="nb-btn-primary">
-              See the work →
+              See my projects
             </Link>
             <Link to="/contact" className="nb-btn-plain">
-              Hire me
+              Contact me
             </Link>
           </div>
 
-          <dl className="mt-10 flex flex-wrap gap-3" data-hero-item>
+          <dl
+            className="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-border pt-5"
+            data-hero-item
+          >
             {stats.map((stat) => (
-              <div key={stat.label} className="nb-card px-5 py-3">
-                <dt className="font-display text-2xl leading-none">
+              <div key={stat.label} className="flex flex-col-reverse justify-end">
+                <dt className="mt-1 text-sm text-muted">{stat.label}</dt>
+                <dd className="font-display text-3xl font-semibold leading-none tabular-nums">
                   {stat.value}
-                </dt>
-                <dd className="mt-1 font-mono text-[0.65rem] uppercase tracking-wider text-muted">
-                  {stat.label}
                 </dd>
               </div>
             ))}
           </dl>
         </div>
 
-        <div className="md:col-span-5">
-          {/*
-            The outer element is what GSAP animates, so it carries the tilt and
-            nothing else. Hover lives on the inner card: GSAP writes an inline
-            transform here, and an inline style beats a hover class.
-            Capped from md up — at full column width the 4:5 portrait was 739px
-            tall on a 900px screen, pushing everything else out of the first
-            view. Mobile is left alone; it scrolls anyway.
-          */}
-          <div
-            className="relative rotate-2 pb-6 md:ml-auto md:max-w-[22rem] xl:max-w-[26rem]"
-            data-hero-portrait
-          >
-            <div className="nb-box nb-shadow-lg nb-lift overflow-hidden bg-surface">
-              <img
-                src={bio.avatarUrl}
-                alt={bio.name}
-                className="aspect-[4/5] w-full object-cover"
-              />
-            </div>
-
-            {/* Detached sticker: sits off the card's bottom-right corner and
-                counter-rotates so it reads level against the tilt. */}
-            <p className="nb-box nb-shadow absolute -bottom-1 -right-2 flex -rotate-2 items-center gap-2 whitespace-nowrap bg-primary px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-on-primary sm:-right-4">
+        <figure className="md:col-span-5">
+          <div className="overflow-hidden rounded-2xl" data-hero-portrait>
+            <img
+              src={bio.avatarUrl}
+              alt={bio.name}
+              className="aspect-[4/5] w-full object-cover"
+            />
+          </div>
+          <figcaption data-hero-item className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm">
+            <span className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full bg-on-primary"
+                className={`h-2 w-2 rounded-full ${
+                  bio.availableForWork ? 'bg-accent' : 'bg-muted'
+                }`}
               />
               {bio.availableForWork ? 'Available for work' : 'Currently booked'}
-            </p>
-          </div>
-        </div>
+            </span>
+            <LocalTime />
+          </figcaption>
+        </figure>
       </section>
 
-      {/* ---------------------------------------------------------- ticker */}
-      <div className="overflow-hidden border-y-[3px] border-border bg-primary py-3 text-on-primary">
-        <div className="flex w-max gap-8" data-marquee>
+      <div className="overflow-hidden border-y border-border py-4">
+        <div className="flex w-max gap-10" data-marquee>
           {[...ticker, ...ticker].map((name, index) => (
             <span
               key={`${name}-${index}`}
-              className="whitespace-nowrap font-display text-sm uppercase"
+              aria-hidden={index >= ticker.length}
+              className="whitespace-nowrap text-muted"
             >
-              {name} <span aria-hidden="true">✦</span>
+              {name}
             </span>
           ))}
         </div>
       </div>
 
-      {/* -------------------------------------------------------- expertise */}
-      <section className={`${shell} py-14 md:py-20`}>
-        <p className="eyebrow" data-reveal>
-          01 — What I do
-        </p>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {expertise.map((item, index) => (
-            <article key={item.id} className="nb-card p-6" data-reveal>
-              <span className="nb-box flex h-11 w-11 items-center justify-center bg-primary font-display text-base text-on-primary">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h2 className="mt-5 font-display text-xl uppercase leading-tight">
-                {item.title}
-              </h2>
-              <p className="mt-3 font-medium leading-snug text-muted">
-                {item.description}
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {item.technologies.map((tech) => (
-                  <li key={tech} className="nb-pill">
-                    {tech}
-                  </li>
-                ))}
-              </ul>
+      <section className="shell py-16 md:py-24">
+        <h2 className="font-display text-3xl leading-tight md:text-4xl">
+          <SplitWords text="What I do" />
+        </h2>
+        <div className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-3">
+          {expertise.map((item) => (
+            <article key={item.id}>
+              <div className="h-px bg-content" data-rule />
+              <div className="pt-4" data-reveal>
+                <h3 className="text-xl">{item.title}</h3>
+                <p className="mt-2 text-muted">{item.description}</p>
+                <p className="mt-4 text-sm">{item.technologies.join(', ')}</p>
+              </div>
             </article>
           ))}
         </div>
       </section>
 
-      {/* ------------------------------------------------------ recent work */}
-      <section className={`${shell} pb-14 md:pb-20`}>
-        <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
-          <p className="eyebrow">02 — Selected work</p>
-          <Link
-            to="/projects"
-            className="font-mono text-xs font-bold uppercase tracking-wider underline decoration-primary decoration-[3px] underline-offset-4"
-          >
-            All {projects.length} projects →
+      <section className="shell pb-16 md:pb-24">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="font-display text-3xl leading-tight md:text-4xl">
+            <SplitWords text="Recent projects" />
+          </h2>
+          <Link to="/projects" className="link">
+            See all {projects.length}
           </Link>
         </div>
 
-        <ul className="mt-8 space-y-5">
-          {featured.map((project, index) => (
-            <li key={project.id} data-reveal>
-              <Link
-                to="/projects"
-                className="nb-card nb-press flex flex-wrap items-center gap-4 p-5 sm:gap-6"
+        <div className="mt-8 grid gap-x-10 gap-y-12 md:grid-cols-12">
+          {pictured.map((project, index) => (
+            <article
+              key={project.id}
+              className={
+                pictured.length === 2
+                  ? index === 0
+                    ? 'md:col-span-7'
+                    : 'md:col-span-5'
+                  : pictured.length === 1
+                    ? 'md:col-span-12'
+                    : 'md:col-span-4'
+              }
+            >
+              <div
+                className="overflow-hidden rounded-xl border border-border"
+                data-media
               >
-                <span className="nb-box flex h-12 w-12 shrink-0 items-center justify-center bg-background font-display text-lg">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-xl uppercase leading-tight sm:text-2xl">
-                    {project.title}
-                  </span>
-                  <span className="mt-1 block font-mono text-[0.7rem] uppercase tracking-wider text-muted">
-                    {project.technologies.slice(0, 3).join(' · ')}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="nb-box flex h-11 w-11 shrink-0 items-center justify-center bg-primary text-lg text-on-primary"
-                >
-                  →
-                </span>
-              </Link>
-            </li>
+                <img
+                  src={project.image ?? ''}
+                  alt={`${project.title} screenshot`}
+                  loading="lazy"
+                  className="h-56 w-full object-cover object-left-top md:h-80"
+                />
+              </div>
+              <div data-reveal>
+                <h3 className="mt-5 font-display text-2xl">{project.title}</h3>
+                <p className="mt-2 text-muted">{project.description}</p>
+                <ProjectLinks project={project} className="mt-4" />
+              </div>
+            </article>
           ))}
-        </ul>
+
+          {unpictured.map((project) => (
+            <article
+              key={project.id}
+              className="grid gap-x-10 gap-y-2 md:col-span-12 md:grid-cols-12"
+            >
+              <div className="mb-4 h-px bg-border md:col-span-12" data-rule />
+              <h3 className="font-display text-2xl md:col-span-4" data-reveal>
+                {project.title}
+              </h3>
+              <div className="md:col-span-8" data-reveal>
+                <p className="text-muted">{project.description}</p>
+                <ProjectLinks project={project} className="mt-4" />
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
-      {/* ------------------------------------------------------------- cta */}
-      <section className={`${shell} pb-16 md:pb-24`}>
-        <div
-          className="nb-box nb-shadow-lg -rotate-1 bg-primary p-8 text-on-primary md:p-14"
-          data-reveal
-        >
-          <p className="font-mono text-xs font-bold uppercase tracking-wider opacity-80">
-            03 — What next
-          </p>
-          <h2 className="mt-4 max-w-3xl font-display text-[clamp(1.75rem,5vw,3.25rem)] uppercase leading-[0.95]">
-            Got something that needs building?
+      <section className="bg-accent text-on-accent" data-band>
+        <div className="shell px-10 py-20 sm:px-16 md:px-8 md:py-32">
+          <h2 className="max-w-3xl font-display text-4xl leading-[1.05] tracking-[-0.02em] md:text-6xl">
+            <SplitWords text="Got something that needs building?" />
           </h2>
-          <Link to="/contact" className="nb-btn nb-press mt-8 rotate-1 bg-surface text-content">
-            Start a conversation
+          <Link
+            to="/contact"
+            className="nb-btn mt-8 bg-on-accent text-white hover:bg-on-accent/85"
+          >
+            Tell me about it
           </Link>
         </div>
       </section>
