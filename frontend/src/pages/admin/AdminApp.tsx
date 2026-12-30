@@ -7,6 +7,7 @@ import BlogAdmin from './BlogAdmin';
 import ChatAdmin from './ChatAdmin';
 import Dashboard from './Dashboard';
 import ExpertiseAdmin from './ExpertiseAdmin';
+import FunAdmin from './FunAdmin';
 import GuestbookAdmin from './GuestbookAdmin';
 import Login from './Login';
 import PicturesAdmin from './PicturesAdmin';
@@ -27,6 +28,7 @@ export default function AdminApp() {
         <Route element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="projects" element={<ProjectsAdmin />} />
+          <Route path="fun" element={<FunAdmin />} />
           <Route path="blog" element={<BlogAdmin />} />
           <Route path="skills" element={<SkillsAdmin />} />
           <Route path="timeline" element={<TimelineAdmin />} />
