@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { confirmDiscard, useUnsavedGuard } from '@/hooks/useUnsavedGuard';
+import { askDelete } from './ConfirmDialog';
 import ResourceForm from './ResourceForm';
 import { displayFieldValue, type FieldSpec } from './fields';
 import { Notice, PageHeader, describeError, fieldErrors } from './ui';
@@ -342,12 +343,8 @@ export default function ResourceManager<T extends { id: number }>({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `Delete "${label(item)}"? This cannot be undone.`,
-                          )
-                        ) {
+                      onClick={async () => {
+                        if (await askDelete(`Delete "${label(item)}"?`)) {
                           void run(
                             () => api.remove(item.id),
                             `Deleted "${label(item)}".`,

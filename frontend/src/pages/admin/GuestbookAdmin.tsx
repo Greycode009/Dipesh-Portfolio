@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { cms, type GuestbookEntry } from '@/api/cms';
+import { askDelete } from '@/components/admin/ConfirmDialog';
 import {
   Badge,
   Notice,
@@ -118,12 +119,8 @@ export default function GuestbookAdmin() {
                   <button
                     type="button"
                     disabled={busy === entry.id}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Delete the message from ${entry.name}? This cannot be undone.`,
-                        )
-                      ) {
+                    onClick={async () => {
+                      if (await askDelete(`Delete the message from ${entry.name}?`)) {
                         void act(entry.id, () => cms.guestbook.remove(entry.id));
                       }
                     }}

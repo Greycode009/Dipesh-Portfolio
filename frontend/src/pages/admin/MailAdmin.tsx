@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { inbox, type ContactMessage } from '@/api/contact';
+import { askDelete } from '@/components/admin/ConfirmDialog';
 import { Badge, Notice, PageHeader, describeError } from '@/components/admin/ui';
 import { CopyButton } from '@/components/blog/ShareLinks';
 
@@ -155,12 +156,8 @@ export default function MailAdmin() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  `Delete the message from ${message.name}? This cannot be undone.`,
-                                )
-                              ) {
+                            onClick={async () => {
+                              if (await askDelete(`Delete the message from ${message.name}?`)) {
                                 void act(() => inbox.remove(message.id));
                               }
                             }}
