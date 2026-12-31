@@ -110,8 +110,8 @@ export default function ResourceManager<T extends { id: number }>({
     }
   };
 
-  const open = (target: number | 'new', from: Partial<T>, start = from) => {
-    if (isDirty && !confirmDiscard()) return;
+  const open = async (target: number | 'new', from: Partial<T>, start = from) => {
+    if (isDirty && !(await confirmDiscard())) return;
     setOriginal(from);
     setDraft(start);
     setErrors({});
@@ -120,8 +120,8 @@ export default function ResourceManager<T extends { id: number }>({
     setEditing(target);
   };
 
-  const close = () => {
-    if (isDirty && !confirmDiscard()) return;
+  const close = async () => {
+    if (isDirty && !(await confirmDiscard())) return;
     setErrors({});
     setError('');
     setEditing(null);
