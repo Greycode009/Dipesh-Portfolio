@@ -103,6 +103,47 @@ try {
   );
 }
 
+/**
+ * Copies the uploaded pictures the pages use out of the database and into the
+ * build, so they come straight from the CDN. Vercel serves a file before it
+ * tries a rewrite, so api/image.js is only asked for pictures uploaded since
+ * this deploy. Without this, a visitor could wait for the sleeping API to wake
+ * up before seeing any picture.
+ */
+async function copyUploadedPictures() {
+  const names = new Set(
+    Array.from(
+      JSON.stringify(content).matchAll(
+        /\/images\/([0-9a-f]{32}\.(?:webp|jpg|png|gif))/g,
+      ),
+      (match) => match[1],
+    ),
+  );
+  const api = process.env.VITE_API_URL ?? 'http://localhost:4000';
+  await mkdir(join(distDir, 'images'), { recursive: true });
+
+  await Promise.all(
+    Array.from(names, async (name) => {
+      try {
+        const response = await fetch(`${api}/api/images/${name}`, {
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!response.ok) throw new Error(`status ${response.status}`);
+        await writeFile(
+          join(distDir, 'images', name),
+          Buffer.from(await response.arrayBuffer()),
+        );
+        console.log(`copied picture ${name}`);
+      } catch (error) {
+        // Not worth failing a deploy: api/image.js still serves it.
+        console.warn(`  could not copy picture ${name}: ${error.message}`);
+      }
+    }),
+  );
+}
+
+if (content) await copyUploadedPictures();
+
 const template = await readFile(join(distDir, 'index.html'), 'utf8');
 
 // Escaping "<" keeps a "</script>" in any text from ending the block early.
