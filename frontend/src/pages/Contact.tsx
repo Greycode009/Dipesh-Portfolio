@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sendContactMessage } from '@/api/contact';
 import BotTrap from '@/components/BotTrap';
 import Guestbook from '@/components/Guestbook';
@@ -37,6 +37,12 @@ export default function Contact() {
     'idle',
   );
   const [error, setError] = useState('');
+  const sentRef = useRef<HTMLDivElement>(null);
+
+  // The note is shorter than the form it replaces, so it can land off screen.
+  useEffect(() => {
+    if (status === 'sent') sentRef.current?.scrollIntoView({ block: 'center' });
+  }, [status]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -94,7 +100,7 @@ export default function Contact() {
         </div>
 
         {status === 'sent' ? (
-          <div className="self-start rounded-2xl bg-accent p-8 text-on-accent md:col-span-7 md:p-12" role="status">
+          <div ref={sentRef} className="self-start rounded-2xl bg-accent p-8 text-on-accent md:col-span-7 md:p-12" role="status">
             <h2 className="font-display text-4xl">Message sent</h2>
             <p className="mt-4 max-w-xl text-lg">
               Thanks for reaching out. {bio.name.split(' ')[0]} will read it and
