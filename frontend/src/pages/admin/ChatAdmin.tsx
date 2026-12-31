@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { chat, openChatStream, type ChatMessage } from '@/api/chat';
 import BannedWords from '@/components/admin/BannedWords';
+import { askDelete } from '@/components/admin/ConfirmDialog';
 import { Notice, PageHeader, describeError } from '@/components/admin/ui';
 
 /** Newest first, unlike the public widget: moderating starts with what is new. */
@@ -52,9 +53,7 @@ export default function ChatAdmin() {
   }, []);
 
   const remove = async (message: ChatMessage) => {
-    if (!window.confirm(`Delete "${message.body}"? This cannot be undone.`)) {
-      return;
-    }
+    if (!(await askDelete(`Delete "${message.body}"?`))) return;
     setRemoving(message.id);
     setError('');
     try {

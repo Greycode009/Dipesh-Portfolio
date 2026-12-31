@@ -115,6 +115,15 @@
       disabled:cursor-not-allowed disabled:opacity-40;
   }
 
+  .confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+    animation: confirm-fade 150ms ease-out;
+  }
+
+  .confirm-dialog[open] {
+    animation: confirm-rise 180ms ease-out;
+  }
+
   .nb-btn-danger {
     @apply nb-btn-sm text-danger hover:border-danger hover:bg-danger/10;
   }
@@ -136,5 +145,18 @@
   [data-theme='dark'] .icon-sun,
   :root:not([data-theme='dark']) .icon-moon {
     display: none;
+  }
+}
+
+@keyframes confirm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confirm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

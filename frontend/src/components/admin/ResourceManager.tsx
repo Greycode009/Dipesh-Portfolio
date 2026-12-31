@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { confirmDiscard, useUnsavedGuard } from '@/hooks/useUnsavedGuard';
+import { askDelete } from './ConfirmDialog';
 import ResourceForm from './ResourceForm';
 import { displayFieldValue, type FieldSpec } from './fields';
 import { Notice, PageHeader, describeError, fieldErrors } from './ui';
@@ -109,8 +110,8 @@ export default function ResourceManager<T extends { id: number }>({
     }
   };
 
-  const open = (target: number | 'new', from: Partial<T>, start = from) => {
-    if (isDirty && !confirmDiscard()) return;
+  const open = async (target: number | 'new', from: Partial<T>, start = from) => {
+    if (isDirty && !(await confirmDiscard())) return;
     setOriginal(from);
     setDraft(start);
     setErrors({});
@@ -119,8 +120,8 @@ export default function ResourceManager<T extends { id: number }>({
     setEditing(target);
   };
 
-  const close = () => {
-    if (isDirty && !confirmDiscard()) return;
+  const close = async () => {
+    if (isDirty && !(await confirmDiscard())) return;
     setErrors({});
     setError('');
     setEditing(null);
@@ -342,12 +343,8 @@ export default function ResourceManager<T extends { id: number }>({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `Delete "${label(item)}"? This cannot be undone.`,
-                          )
-                        ) {
+                      onClick={async () => {
+                        if (await askDelete(`Delete "${label(item)}"?`)) {
                           void run(
                             () => api.remove(item.id),
                             `Deleted "${label(item)}".`,
