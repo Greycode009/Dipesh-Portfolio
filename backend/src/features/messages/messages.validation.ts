@@ -9,8 +9,8 @@ export const createMessageSchema = z.object({
     .trim()
     .min(1, 'Write a message')
     .max(5000, 'Keep the message under 5,000 characters'),
-  /** Hidden from people, so only a bot fills it in. */
-  website: z.string().max(500).optional(),
+  /** A hidden checkbox, so only a bot ticks it. */
+  fax_only: z.string().max(500).optional(),
 });
 
 export const updateMessageSchema = z.object({ read: z.boolean() });
