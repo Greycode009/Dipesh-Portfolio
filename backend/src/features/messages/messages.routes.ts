@@ -29,9 +29,9 @@ messagesRouter.post(
   sendLimiter,
   validateBody(createMessageSchema),
   asyncHandler(async (req, res) => {
-    const { website, ...message } = req.body;
+    const { fax_only: trap, ...message } = req.body;
     // A bot gets the same answer, so it has nothing to learn from.
-    if (!website) await ContactMessage.create(message);
+    if (!trap) await ContactMessage.create(message);
     res.status(201).json({ ok: true });
   }),
 );
