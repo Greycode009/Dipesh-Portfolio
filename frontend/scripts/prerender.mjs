@@ -164,6 +164,13 @@ for (const route of routes) {
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    // The photo is the first thing seen, so it should not wait for the scripts.
+    // Phones hide it, and the media query keeps them from downloading it.
+    ...(route.path === '/' && content?.bio.avatarUrl
+      ? [
+          `<link rel="preload" as="image" href="${escapeHtml(content.bio.avatarUrl)}" media="(min-width: 768px)" fetchpriority="high" />`,
+        ]
+      : []),
   ].join('\n    ');
 
   const html = template
