@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { CloseIcon, MenuIcon } from '@/components/icons';
+import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -166,6 +167,7 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+      <ConfirmDialog />
     </div>
   );
 }
